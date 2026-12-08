@@ -4,7 +4,7 @@ function createPlanePaper(onSave,onFormChange) {
   const sheet=document.createElement('canvas');
   sheet.width=420; sheet.height=286;
   const cols=6, rows=5, clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
-  const ballThreshold=.79, fastestRubMs=5200;
+  const ballThreshold=.79;
   let active=false, state, hand, frame, cx, cy, visual, squeeze, fx, fy, lastFrame;
   let audio, noise, friction, lastRustle=0;
   function wakeSound(){
@@ -150,7 +150,7 @@ function createPlanePaper(onSave,onFormChange) {
     wakeSound();pad.setPointerCapture(e.pointerId);
     fx=clamp((x-cx*w)/fw+.5,0,1);fy=clamp((y-cy*h)/fh+.5,0,1);
     hand={id:e.pointerId,x,y,startX:x,startY:y,start:performance.now(),time:performance.now(),initial:state.z,
-      mode:state.ball?'pinch':'move',axisX:x,axisY:y,dirX:0,dirY:0,length:0,trail:[[x,y]],pw,rubBudget:0};
+      mode:state.ball?'pinch':'move',axisX:x,axisY:y,axisTime:e.timeStamp,dirX:0,dirY:0,length:0,trail:[[x,y]],rubSpeed:0};
     if(state.ball){squeeze=.24;rustle(.45,'pinch');}
     request();e.preventDefault();
   }
@@ -170,31 +170,31 @@ function createPlanePaper(onSave,onFormChange) {
       const fw=pw*(1-.77*visual), fh=pw*sheet.height/sheet.width*(1-.41*visual);
       fx=clamp(.5+(x-cx*w)/fw,0,1);fy=clamp(.5+(y-cy*h)/fh,0,1);
       const speed=clamp(len/Math.max(6,now-g.time)/1.4,0,1),pressure=e.pressure||.5;
-      // Bank only recent movement. Small reversals can spend it, but holding
-      // still or sending more pointer events cannot make the sheet fold faster.
-      if(len>0)g.rubBudget=Math.min(.045,g.rubBudget+Math.min(now-g.time,75)*ballThreshold/fastestRubMs);
       if(len>.6){
         brushSound(speed,pressure);
         squeeze=Math.max(squeeze,.13+.22*speed);
       }
       const sx=x-g.axisX,sy=y-g.axisY,step=Math.hypot(sx,sy);
       if(step>=4){
+        // Measure paper widths travelled per second. A pause contributes no folds.
+        const elapsed=Math.max(1,e.timeStamp-g.axisTime);
+        const rate=Math.min(2,1000*step/(pw*elapsed));
+        g.rubSpeed+=(rate-g.rubSpeed)*(1-Math.exp(-elapsed/65));
+        g.axisTime=e.timeStamp;
         // A tight circular rub also gathers paper, even without an abrupt reversal.
         g.trail.push([x,y]);
         if(g.trail.length>16)g.trail.shift();
         let path=0;
         for(let i=1;i<g.trail.length;i++)path+=Math.hypot(g.trail[i][0]-g.trail[i-1][0],g.trail[i][1]-g.trail[i-1][1]);
         const chord=Math.hypot(x-g.trail[0][0],y-g.trail[0][1]);
-        let fold=path>30 && path<pw*.85 && chord<path*.48 ? step/pw*.55 : 0;
+        let fold=path>30 && path<pw*.85 && chord<path*.48 ? step/pw : 0;
         const nx=sx/step,ny=sy/step,dot=nx*g.dirX+ny*g.dirY;
         if(dot<-.48 && g.length>=7 && g.length<=pw*.55){
-          const pressure=clamp(e.pressure||.5,.15,1);
-          fold=Math.max(fold,(.03+Math.min(.035,g.length/pw*.32))*(.8+.4*pressure));
+          fold=Math.max(fold,Math.min(.13,g.length/pw));
           squeeze=.23;
           rustle(.65,'rub');
         }
-        const gathered=Math.min(fold,g.rubBudget);
-        state.z+=gathered;g.rubBudget-=gathered;
+        state.z+=fold*(.22+.43*g.rubSpeed)*(.85+.3*pressure);
         state.scar=Math.max(state.scar,state.z*.4);
         if(dot<.35)g.length=0;
         g.length+=step;g.dirX=nx;g.dirY=ny;g.axisX=x;g.axisY=y;
