@@ -84,3 +84,8 @@
     to {opacity:1;scale:1;box-shadow:1px 2px #414b4055}
   }
 }
+
+#wall {width:min(92vw,760px);max-height:86vh;overflow:auto}
+#wall-notes {display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:18px}
+#wall-notes .wall-note {box-sizing:border-box;width:100%;max-width:none;min-height:135px;font-size:18px}
+#wall-notes .wall-note time {font-size:13px}

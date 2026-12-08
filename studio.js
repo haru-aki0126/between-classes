@@ -181,7 +181,7 @@
     gesture = null;
     $('#erase-mode').hidden = !!piece || !erasing;
     $('.paste-tools').hidden = !piece;
-    $('#clear-page').disabled = $('#eraser').disabled = $('#brush-width').disabled = $('#inks').disabled = $('#pick-photo').disabled = !!piece;
+    $('#clear-page').disabled = $('#eraser').disabled = $('#brush-width').disabled = $('#inks').disabled = $('#pick-photo').disabled = $('#stickers').disabled = !!piece;
     $('#undo').disabled = !!piece || !history.length;
     paper.style.cursor = piece ? 'move' : erasing ? 'none' : 'crosshair';
     ring.hidden = true;
@@ -202,6 +202,31 @@
   [studio, album].forEach(dialog => dialog.querySelector('.shut').onclick = () => dialog.close());
   studio.addEventListener('close', () => setPiece(null));
   $('#inks').onclick = () => pouch.showModal();
+  const decor=$('#decor');
+  $('#stickers').onclick=()=>decor.showModal();
+  $('#close-decor').onclick=()=>decor.close();
+  const decorations=[
+    ['米色胶带','tape','#e5d4af'],['粉色胶带','tape','#e9bdb7'],
+    ['星星贴纸','star','#eac66e'],['花朵贴纸','flower','#dba6a4'],['爱心贴纸','heart','#cf8581']
+  ];
+  for(const [label,kind,color] of decorations){
+    const button=document.createElement('button');
+    button.textContent=label;button.type='button';
+    button.onclick=()=>{
+      const image=document.createElement('canvas');image.width=240;image.height=kind==='tape'?70:220;
+      const c=image.getContext('2d');c.fillStyle=color;
+      if(kind==='tape'){c.globalAlpha=.7;c.fillRect(0,8,240,54);}
+      else {c.font='180px serif';c.textAlign='center';c.textBaseline='middle';c.fillText(kind==='star'?'★':kind==='flower'?'✿':'♥',120,115);}
+      decor.close();$('#piece-size').value=kind==='tape'?38:20;
+      setPiece({image,x:0,y:0,w:1,h:1});sizePiece();positionPiece((width-piece.w)/2,(height-piece.h)/2);render();
+    };
+    $('#decor-options').append(button);
+  }
+  const music=$('#music'),player=$('#music-player');let musicUrl;
+  $('.music-entry').onclick=()=>music.showModal();
+  $('#close-music').onclick=()=>music.close();
+  $('#music-file').onchange=e=>{const file=e.target.files[0];if(!file)return;if(musicUrl)URL.revokeObjectURL(musicUrl);musicUrl=URL.createObjectURL(file);player.src=musicUrl;player.play().catch(()=>{});};
+
   pens.forEach(choice => {
     const button = document.createElement('button');
     button.type = 'button';

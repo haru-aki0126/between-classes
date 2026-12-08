@@ -41,8 +41,8 @@ dialog::backdrop { background: #39413b66 }
 #task-form:has(input:placeholder-shown) button { visibility:hidden }
 #save-error { font-size:13px }
 </style>
-<link rel="stylesheet" href="studio.css?v=folds-1">
-<link rel="stylesheet" href="folds.css?v=wall-only-1">
+<link rel="stylesheet" href="studio.css?v=decor-1">
+<link rel="stylesheet" href="folds.css?v=board-notes-1">
 <style>
 #hand-paper {display:block;width:100%;aspect-ratio:900/280;touch-action:none;cursor:grab;background:#eee7d6;border-radius:2px}
 #hand-paper:active {cursor:grabbing}
@@ -65,7 +65,7 @@ dialog::backdrop { background: #39413b66 }
       <button type="button" class="case" aria-label="打开笔袋" aria-haspopup="dialog" aria-controls="pouch"></button>
       <button type="button" class="book-entry" aria-label="打开绘画拼贴本" title="翻开拼贴本"></button>
       <button type="button" class="album-entry" aria-label="打开桌肚里的相册"></button>
-      <button type="button" class="note-tab" aria-label="打开便签" aria-haspopup="dialog" aria-controls="notes"><span aria-hidden="true"></span></button>
+      <button type="button" class="music-entry" aria-label="打开随身听">♫</button><button type="button" class="note-tab" aria-label="打开便签" aria-haspopup="dialog" aria-controls="notes"><span aria-hidden="true"></span></button>
     </div>
     <div id="imprint" aria-hidden="true"></div><button id="visitor" hidden></button>
     <button type="button" id="look" class="round" aria-label="抬头看向窗边" aria-controls="pan">↑</button>
@@ -222,9 +222,10 @@ window.addEventListener('storage', event => {
 loadTasks();
 drawList();
 </script>
+<dialog id="music" aria-label="随身听"><div class="studio-head"><h2>随身听</h2><button id="close-music">×</button></div><label>选择音乐 <input type="file" id="music-file" accept="audio/*"></label><audio id="music-player" controls></audio></dialog>
 <dialog id="studio" aria-label="绘画拼贴本">
   <div class="studio-head"><h2>绘画拼贴本</h2><button class="shut" aria-label="合上拼贴本">×</button></div>
-  <div class="tools"><button id="inks">笔袋</button><button id="eraser" aria-pressed="false">橡皮擦</button><label class="brush-size">粗细 <input id="brush-width" aria-label="粗细" type="range" min="1" max="96" value="6"><output id="brush-value" for="brush-width">6</output></label><button id="pick-photo" aria-label="打开相册" title="打开相册">▧</button><button id="undo" disabled>撤销</button><button id="clear-page">清空画纸</button><small id="pen-name">铅笔</small></div>
+  <div class="tools"><button id="inks">笔袋</button><button id="stickers">胶带与贴纸</button><button id="eraser" aria-pressed="false">橡皮擦</button><label class="brush-size">粗细 <input id="brush-width" aria-label="粗细" type="range" min="1" max="96" value="6"><output id="brush-value" for="brush-width">6</output></label><button id="pick-photo" aria-label="打开相册" title="打开相册">▧</button><button id="undo" disabled>撤销</button><button id="clear-page">清空画纸</button><small id="pen-name">铅笔</small></div>
   <label id="erase-mode" hidden><input type="checkbox" id="protect-photo">保护底图和照片</label>
   <div class="sheet"><canvas id="paper" width="1000" height="760" aria-label="画纸，用鼠标或手指绘画"></canvas><button id="lift-sketch" aria-label="折起草稿本页角" title="长按页角，拖出这一页">折起页角 ◩</button><span id="rubber-ring" hidden aria-hidden="true"></span></div>
   <div class="page-foot"><button id="prev-sketch" aria-label="上一页草稿">‹</button><span id="sketch-number">1 / 1</span><button id="next-sketch" aria-label="下一页草稿">›</button><button id="new-sketch">新一页</button></div>
@@ -232,6 +233,7 @@ drawList();
   <div class="paste-tools" hidden><span>拖动照片摆放</span><input id="piece-size" aria-label="照片大小" type="range" min="10" max="90" value="42"><button id="discard">取消</button><button id="stick">贴好</button></div>
   <p class="feedback" role="status"></p>
 </dialog>
+<dialog id="decor" aria-label="胶带与贴纸"><div class="studio-head"><h2>胶带与贴纸</h2><button id="close-decor">×</button></div><div id="decor-options"></div></dialog>
 <dialog id="album" aria-label="相册">
   <div class="studio-head"><h2>相册</h2><button class="shut" aria-label="合上相册">×</button></div>
   <div id="library"><button id="import">＋ 放入照片</button><input id="files" type="file" accept="image/*" multiple hidden><div id="photos"></div></div>
@@ -255,7 +257,7 @@ drawList();
 <div id="crease-density" aria-label="当天的折痕"></div><div id="timeline"></div></dialog>
 <dialog id="wall" class="paper-dialog" aria-label="黑板便签墙"><header><h2>黑板一角</h2><button class="paper-close" aria-label="离开便签墙">×</button></header><div id="wall-notes"></div></dialog>
 <script src="pencil-sound.js?v=1"></script>
-<script src="studio.js?v=ink-4"></script>
+<script src="studio.js?v=decor-1"></script>
 <script src="hand-paper.js?v=soft-pinch-1"></script>
 <script src="folds.js?v=wall-only-1"></script>
 </body>
