@@ -89,9 +89,8 @@
   }
   function sendFlight(form,target) {
     sound('paper');const bit=document.createElement('i');bit.className='flight-bit '+form;scene.append(bit);
-    const w=scene.clientWidth, rear=target==='后排', keep=target==='课本';
+    const w=scene.clientWidth, keep=target==='课本';
     const pts=keep?[[0,0,0],[.08,-.13,12],[.26,-.09,-7],[.37,.09,4]]:
-      rear?[[0,0,0],[.15,-.2,85],[.36,-.12,170],[.55,.12,280]]:
       [[0,0,0],[-.12,-.24,-17],[-.31,-.27,10],[-.49,-.51,-23]];
     const last=pts.at(-1);
     const run=anim(bit,flightFrames(pts,w,true),950);
@@ -436,7 +435,7 @@
   window.addEventListener('note-written',e=>recordNote(e.detail));
   // Existing unfinished notes receive stable identities on their first visit.
   if(tasks.length){saveTasks();for(const t of tasks)if(t.at)recordNote(t);}
-  const studio=$('#studio'),sketchDocks=$('#sketch-docks'),noteDocks=$('#throw-notes');
+  const studio=$('#studio'),sketchDocks=$('#sketch-docks'),noteDocks=$('#note-dock');
   let chosenNote=null;
   async function foldSketch(dest){
     if(processing || $('#lift-sketch').disabled)return;processing=true;
@@ -448,20 +447,19 @@
       paperMark();studio.close();sendFlight('ball',dest==='send'?'窗外':'课本');
     }finally{processing=false;}
   }
-  async function toss(target){
+  async function pinNote(){
     const t=tasks.find(t=>t.id===chosenNote);
     if(!t || processing)return;processing=true;
     try{
       await recordNote(t);
-      const event=stamp(target==='黑板'?'wall':'throw',{text:t.text});
+      const event=stamp('wall',{text:t.text});
       await write(event);
       tasks=tasks.filter(item=>item.id!==t.id);saveTasks();drawList();notes.close();
-      if(target==='黑板')await showPinnedPaper(event.id);
-      else {setGaze(false);sendFlight('ball',target);}
+      await showPinnedPaper(event.id);
     }finally{processing=false;}
   }
   for(const b of document.querySelectorAll('[data-sketch]'))b.onclick=()=>foldSketch(b.dataset.sketch);
-  for(const b of document.querySelectorAll('[data-throw]'))b.onclick=()=>toss(b.dataset.throw);
+  $('#pin-note').onclick=pinNote;
   function foldHandle(root,selector,docks,form,select){
     let lift=null;
     function reveal(handle){
@@ -493,7 +491,7 @@
       clearTimeout(lift.timer);
       const {ghost}=lift;ghost?.remove();lift=null;
       if(ghost && e.type==='pointerup'){
-        const dest=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-sketch],[data-throw]');
+        const dest=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-sketch],#pin-note');
         if(dest && docks.contains(dest))dest.click();
       }
     }

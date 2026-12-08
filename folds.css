@@ -23,11 +23,11 @@
 .paper-dialog {width:min(94vw,630px);max-height:91svh;overflow:auto;padding:clamp(14px,3.5vw,28px);color:#515447;background:#f8f3e5;border:1px solid #cfc6b0;border-radius:5px 10px 7px 3px;box-shadow:2px 5px 0 #d5cbb8,0 16px 44px #31382530}
 .paper-dialog[open] {animation:unfold .32s ease-out}
 @keyframes unfold {from{opacity:0;transform:translateY(9px) scaleY(.92)}}
-.paper-dialog header,.date-turn,.page-foot,.paper-actions,.palette-tabs,.paper-docks,#throw-notes {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.paper-dialog header,.date-turn,.page-foot,.paper-actions,.palette-tabs,.paper-docks,#note-dock {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .paper-dialog header {justify-content:space-between;margin-bottom:12px}
 .paper-dialog h2 {margin:0;font:500 21px "Songti SC",serif;letter-spacing:.08em}
 .paper-dialog small,.date-turn,.page-foot {font-size:13px;color:#727364}
-.paper-dialog button,.paper-docks button,#throw-notes button {border:1px solid #c8c2ae;border-radius:5px;background:#fffaf0;padding:6px 10px;min-height:34px}
+.paper-dialog button,.paper-docks button,#note-dock button {border:1px solid #c8c2ae;border-radius:5px;background:#fffaf0;padding:6px 10px;min-height:34px}
 .paper-dialog .paper-close {font-size:22px;border:0;background:transparent}
 #strip {display:block;width:100%;aspect-ratio:900/280;touch-action:none;background:#fff9e9;border:1px solid #cdc3a9;border-radius:2px;box-shadow:0 3px #e4dac7}
 .palette-tabs {gap:2px;margin:15px 0 4px}
@@ -54,7 +54,7 @@
 .wall-note canvas {display:block;width:100%}
 .wall-note time {font-size:11px}
 .page-foot {margin-top:8px}.page-foot #lift-sketch {margin-left:auto;touch-action:none}
-#sketch-docks,#throw-notes {justify-content:center;padding-top:8px}
+#sketch-docks,#note-dock {justify-content:center;padding-top:8px}
 .note-fold {margin-left:auto;border:0;background:transparent;font-size:20px;touch-action:none}
 .task span {flex:1}
 .drag-paper {position:fixed;z-index:20;width:72px;pointer-events:none;transform:translate(-50%,-50%) rotate(-10deg)}
