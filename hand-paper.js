@@ -5,7 +5,7 @@ function createPlanePaper(onSave,onFormChange) {
   sheet.width=420; sheet.height=286;
   const cols=6, rows=5, clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
   const ballThreshold=.79;
-  let active=false, state, hand, frame, cx, cy, visual, squeeze, fx, fy, lastFrame;
+  let active=false, state, hand, frame, cx, cy, visual, squeeze, touchDent, tearInk, fx, fy, lastFrame;
   let audio, noise, friction, lastRustle=0;
   function wakeSound(){
     try{
@@ -26,14 +26,14 @@ function createPlanePaper(onSave,onFormChange) {
     if(mode==='rub' && now-lastRustle>0 && now-lastRustle<105-strength*72)return;
     lastRustle=now;
     const node=audio.createBufferSource(),filter=audio.createBiquadFilter(),gain=audio.createGain();
-    const t=audio.currentTime, duration=mode==='open'?.23:mode==='pinch'?.05:.09;
+    const t=audio.currentTime, duration=mode==='open'?.32:mode==='pinch'?.18:.14;
     node.buffer=noise;node.loop=true;node.playbackRate.value=.8+Math.random()*.4;
     filter.type='bandpass';filter.Q.value=.7;filter.frequency.value=(mode==='pinch'?2700:1400)+strength*1500+Math.random()*280;
     gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime((.02+.055*strength)*(.88+Math.random()*.24),t+.009);
     gain.gain.exponentialRampToValueAtTime(.0001,t+duration);
     node.connect(filter).connect(gain).connect(audio.destination);voices.add(node);
     node.onended=()=>{voices.delete(node);node.disconnect();filter.disconnect();gain.disconnect();};
-    node.start();node.stop(t+duration+.01);
+    node.start(t,Math.random()*noise.duration);node.stop(t+duration+.01);
   }
   // A continuous filtered rustle follows the stroke; short crackles ride on the folds.
   function brushSound(speed,pressure){
@@ -48,16 +48,20 @@ function createPlanePaper(onSave,onFormChange) {
     const {source,filter,gain}=friction,t=audio.currentTime;
     const level=.035+.19*speed+.025*pressure;
     source.playbackRate.setTargetAtTime(.7+.75*speed,t,.025);
-    filter.frequency.setTargetAtTime(980+speed*2450+pressure*400,t,.023);
-    gain.gain.cancelScheduledValues(t);
-    gain.gain.setTargetAtTime(level,t,.012);
-    gain.gain.setTargetAtTime(0,t+.035,.027);
+    filter.frequency.setTargetAtTime(1000+speed*2250+pressure*350-visual*450,t,.055);
+    holdGain(gain.gain,t);
+    gain.gain.setTargetAtTime(level,t,.025);
+    gain.gain.setTargetAtTime(0,t+.095,.095);
+  }
+  function holdGain(param,t){
+    if(param.cancelAndHoldAtTime)param.cancelAndHoldAtTime(t);
+    else {const level=param.value;param.cancelScheduledValues(t);param.setValueAtTime(level,t);}
   }
   function stopFriction(){
     if(!friction)return;
     const {source,gain}=friction,t=audio.currentTime;
-    gain.gain.cancelScheduledValues(t);gain.gain.setTargetAtTime(0,t,.008);
-    source.stop(t+.05);friction=null;
+    holdGain(gain.gain,t);gain.gain.setTargetAtTime(0,t,.085);
+    source.stop(t+.48);friction=null;
   }
   function hush(){stopFriction();for(const n of voices)try{n.stop();}catch{}}
   function metrics(){
@@ -101,8 +105,8 @@ function createPlanePaper(onSave,onFormChange) {
       const fold=visual*.27+state.scar*.085+squeeze*.14*Math.exp(-6*((i/cols-fx)**2+(j/rows-fy)**2));
       ctx.fillStyle=ink>0?'rgba(104,78,65,'+fold*Math.abs(ink)+')':'rgba(255,249,225,'+fold*Math.abs(ink)+')';
       ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(d.x,d.y);ctx.lineTo(c.x,c.y);ctx.fill();
-      if(state.torn && (i+j*2)%9===3){
-        ctx.strokeStyle='#fff6e0';ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo((a.x+d.x)/2+2,(a.y+d.y)/2);ctx.lineTo(d.x,d.y);ctx.stroke();
+      if(tearInk>.004 && (i+j*2)%9===3){
+        ctx.strokeStyle='rgba(255,246,224,'+tearInk+')';ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo((a.x+d.x)/2+2,(a.y+d.y)/2);ctx.lineTo(d.x,d.y);ctx.stroke();
       }
     }
   }
@@ -117,7 +121,10 @@ function createPlanePaper(onSave,onFormChange) {
     const dt=Math.min(48,Math.max(1,t-lastFrame));lastFrame=t;
     if(hand?.mode==='pinch'){
       const strength=clamp((t-hand.start-100)/850,0,1);
-      squeeze+=(strength-squeeze)*.14;
+      const compression=Math.max(0,strength-hand.lastPinch);
+      if(compression>.0001)brushSound(clamp(compression*1000/dt*.32,0,1),strength);
+      hand.lastPinch=strength;
+      touchDent=Math.max(touchDent,.2+.58*strength);
       if(strength>.1){
         state.z=Math.max(state.z,hand.initial+(1-hand.initial)*strength);
         if(strength>.78 && !state.torn){
@@ -126,16 +133,19 @@ function createPlanePaper(onSave,onFormChange) {
           rustle(strength,'pinch');sync();save();
         }
       }
-    }else if(hand?.mode==='move') squeeze*=Math.exp(-dt/270);
-    else squeeze*=Math.exp(-dt/125);
-    visual+=(state.z-visual)*(1-Math.exp(-dt/(hand?50:150)));
-    draw();if(hand || Math.abs(visual-state.z)>.001 || squeeze>.004)request();
+    }
+    squeeze+=(touchDent-squeeze)*(1-Math.exp(-dt/(hand?75:150)));
+    touchDent*=Math.exp(-dt/(hand?160:90));
+    visual+=(state.z-visual)*(1-Math.exp(-dt/(hand?95:180)));
+    const tearTarget=state.torn?1:0;
+    tearInk+=(tearTarget-tearInk)*(1-Math.exp(-dt/170));
+    draw();if(hand || Math.abs(visual-state.z)>.001 || squeeze>.004 || Math.abs(tearTarget-tearInk)>.004)request();
   }
   function request(){if(!frame)frame=requestAnimationFrame(render);}
   function openPaper(face,saved){
     active=true;wakeSound();
     state={z:0,scar:0,ball:false,torn:false,loosened:false,...saved};
-    visual=state.z;squeeze=0;fx=.84;fy=.16;cx=.5;cy=.5;hand=null;
+    visual=state.z;squeeze=touchDent=0;tearInk=state.torn?1:0;fx=.84;fy=.16;cx=.5;cy=.5;hand=null;
     sheet.width=face.width;sheet.height=face.height;sheet.getContext('2d').drawImage(face,0,0);
     pad.hidden=false;
     lastFrame=performance.now();sync();draw();
@@ -150,16 +160,25 @@ function createPlanePaper(onSave,onFormChange) {
     wakeSound();pad.setPointerCapture(e.pointerId);
     fx=clamp((x-cx*w)/fw+.5,0,1);fy=clamp((y-cy*h)/fh+.5,0,1);
     hand={id:e.pointerId,x,y,startX:x,startY:y,start:performance.now(),time:performance.now(),initial:state.z,
-      mode:state.ball?'pinch':'move',axisX:x,axisY:y,axisTime:e.timeStamp,dirX:0,dirY:0,length:0,trail:[[x,y]],rubSpeed:0};
-    if(state.ball){squeeze=.24;rustle(.45,'pinch');}
+      mode:state.ball?'pinch':'move',axisX:x,axisY:y,axisTime:e.timeStamp,lastPinch:0,dirX:0,dirY:0,length:0,trail:[[x,y]],rubSpeed:0};
+    if(state.ball){touchDent=.24;brushSound(.19,.35);rustle(.3,'pinch');}
     request();e.preventDefault();
   }
   function move(e){
     if(hand?.id!==e.pointerId)return;
     const g=hand,[x,y]=local(e),dx=x-g.x,dy=y-g.y,len=Math.hypot(dx,dy),now=performance.now(),{w,h,pw}=metrics();
+    const speed=clamp(len/Math.max(6,now-g.time)/1.4,0,1),pressure=e.pressure||.5;
+    if(g.mode!=='pulled'){
+      const fw=pw*(1-.77*visual), fh=pw*sheet.height/sheet.width*(1-.41*visual);
+      fx=clamp(.5+(x-cx*w)/fw,0,1);fy=clamp(.5+(y-cy*h)/fh,0,1);
+      if(len>.6){
+        brushSound(speed,pressure);
+        touchDent=Math.max(touchDent,.13+.28*speed);
+      }
+    }
     if(g.mode==='pinch'){
       if(Math.hypot(x-g.startX,y-g.startY)>Math.min(65,pw*.26)){
-        g.mode='pulled';squeeze=0;
+        g.mode='pulled';touchDent=0;
         if(state.torn && !state.loosened){state.loosened=true;state.z=.72;rustle(.8,'pinch');}
         else{state.ball=false;state.z=.11;state.scar=Math.max(state.scar,.23);state.loosened=false;rustle(.78,'open');}
         sync();save();
@@ -167,13 +186,6 @@ function createPlanePaper(onSave,onFormChange) {
     }else if(g.mode==='move'){
       const gain=.28-visual*.14;
       cx=clamp(cx+dx/w*gain,.18,.82);cy=clamp(cy+dy/h*gain,.19,.8);
-      const fw=pw*(1-.77*visual), fh=pw*sheet.height/sheet.width*(1-.41*visual);
-      fx=clamp(.5+(x-cx*w)/fw,0,1);fy=clamp(.5+(y-cy*h)/fh,0,1);
-      const speed=clamp(len/Math.max(6,now-g.time)/1.4,0,1),pressure=e.pressure||.5;
-      if(len>.6){
-        brushSound(speed,pressure);
-        squeeze=Math.max(squeeze,.13+.22*speed);
-      }
       const sx=x-g.axisX,sy=y-g.axisY,step=Math.hypot(sx,sy);
       if(step>=4){
         // Measure paper widths travelled per second. A pause contributes no folds.
@@ -191,22 +203,23 @@ function createPlanePaper(onSave,onFormChange) {
         const nx=sx/step,ny=sy/step,dot=nx*g.dirX+ny*g.dirY;
         if(dot<-.48 && g.length>=7 && g.length<=pw*.55){
           fold=Math.max(fold,Math.min(.13,g.length/pw));
-          squeeze=.23;
+          touchDent=Math.max(touchDent,.23);
           rustle(.65,'rub');
         }
-        state.z+=fold*(.22+.43*g.rubSpeed)*(.85+.3*pressure);
+        const resistance=1-clamp((state.z-.58)/.42,0,1)*.88;
+        state.z=Math.min(1,state.z+fold*(.22+.43*g.rubSpeed)*(.85+.3*pressure)*resistance);
         state.scar=Math.max(state.scar,state.z*.4);
         if(dot<.35)g.length=0;
         g.length+=step;g.dirX=nx;g.dirY=ny;g.axisX=x;g.axisY=y;
       }
       if(len>1 && state.z>.12)rustle(speed*state.z);
-      if(state.z>=ballThreshold){state.ball=true;state.z=.82;g.mode='formed';stopFriction();rustle(.85,'pinch');sync();save();}
+      if(!state.ball && state.z>=ballThreshold){state.ball=true;sync();save();}
     }
     g.x=x;g.y=y;g.time=now;request();
   }
   function release(e){
     if(!hand || (e && e.pointerId!==hand.id))return;
-    if(hand.mode==='move')state.z=Math.max(state.scar*.18,state.z*.90);
+    if(hand.mode==='move' && !state.ball)state.z=Math.max(state.scar*.18,state.z*.90);
     hand=null;stopFriction();save();request();
   }
   function closePaper(){
