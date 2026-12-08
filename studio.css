@@ -46,3 +46,9 @@
 #decor,#music {padding:20px;color:#514e45;background:#faf4e6;border:1px solid #c5baa8;border-radius:6px}
 #decor-options {display:flex;gap:8px;flex-wrap:wrap} #decor button,#music button {padding:9px;background:#fffaf0;border:1px solid #c7bdae;border-radius:5px}
 #music audio {display:block;margin-top:16px;max-width:100%}
+
+#decor {width:min(90vw,620px)}
+#decor-options {display:grid;grid-template-columns:repeat(auto-fit,minmax(95px,1fr));gap:10px}
+#decor-options .decor-choice {padding:6px;background:#f8f2e5;min-width:0;cursor:pointer}
+.decor-choice canvas {display:block;width:100%;height:auto}
+.decor-choice:hover,.decor-choice:focus-visible {outline:2px solid #9aa88c;outline-offset:2px}

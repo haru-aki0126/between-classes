@@ -205,19 +205,25 @@
   const decor=$('#decor');
   $('#stickers').onclick=()=>decor.showModal();
   $('#close-decor').onclick=()=>decor.close();
-  const decorations=[
-    ['米色胶带','tape','#e5d4af'],['粉色胶带','tape','#e9bdb7'],
-    ['星星贴纸','star','#eac66e'],['花朵贴纸','flower','#dba6a4'],['爱心贴纸','heart','#cf8581']
-  ];
-  for(const [label,kind,color] of decorations){
+  const decorations=['米色格纹胶带','粉色圆点胶带','星星贴纸','花朵贴纸','爱心贴纸'];
+  const stationery=new Image();
+  stationery.src='stationery.png';
+  for(const [index,label] of decorations.entries()){
     const button=document.createElement('button');
-    button.textContent=label;button.type='button';
+    button.type='button';button.className='decor-choice';button.setAttribute('aria-label',label);button.title=label;
+    const preview=document.createElement('canvas');preview.width=216;preview.height=160;
+    const draw=()=>{
+      const itemWidth=stationery.naturalWidth/5;
+      preview.getContext('2d').drawImage(stationery,index*itemWidth,stationery.naturalHeight*.24,itemWidth,stationery.naturalHeight*.52,0,0,preview.width,preview.height);
+    };
+    if(stationery.complete && stationery.naturalWidth)draw();
+    else stationery.addEventListener('load',draw,{once:true});
+    button.append(preview);
     button.onclick=()=>{
-      const image=document.createElement('canvas');image.width=240;image.height=kind==='tape'?70:220;
-      const c=image.getContext('2d');c.fillStyle=color;
-      if(kind==='tape'){c.globalAlpha=.7;c.fillRect(0,8,240,54);}
-      else {c.font='180px serif';c.textAlign='center';c.textBaseline='middle';c.fillText(kind==='star'?'★':kind==='flower'?'✿':'♥',120,115);}
-      decor.close();$('#piece-size').value=kind==='tape'?38:20;
+      if(!stationery.naturalWidth)return;
+      const image=document.createElement('canvas');image.width=preview.width;image.height=preview.height;
+      image.getContext('2d').drawImage(preview,0,0);
+      decor.close();$('#piece-size').value=index<2?38:20;
       setPiece({image,x:0,y:0,w:1,h:1});sizePiece();positionPiece((width-piece.w)/2,(height-piece.h)/2);render();
     };
     $('#decor-options').append(button);
