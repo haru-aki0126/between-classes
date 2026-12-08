@@ -363,10 +363,14 @@
         await window.deskSketch.paste(canvas,()=>write({...event,page:window.deskSketch.number()}));
       }else{
         await write(copy(current),event);paperMark();
-        await anim(strip.hidden?$('#hand-paper'):strip,[{transform:'scaleY(1)'},{transform:'perspective(400px) rotateX(28deg) scaleY(.35)',opacity:.55}],210).finished;
-        ribbon.close();
-        if(action==='wall'){refreshBoard();setGaze(true);sendFlight('ball','黑板');}
-        else sendFlight('ball',action==='keep'?'课本':'窗外');
+        if(action==='wall'){
+          ribbon.close();
+          await showPinnedPaper(event.id);
+        }else{
+          await anim(strip.hidden?$('#hand-paper'):strip,[{transform:'scaleY(1)'},{transform:'perspective(400px) rotateX(28deg) scaleY(.35)',opacity:.55}],210).finished;
+          ribbon.close();
+          sendFlight('ball',action==='keep'?'课本':'窗外');
+        }
       }
     }catch{ribbon.querySelector('.paper-error').textContent='纸条暂时没存好，可以再折一次。';}
     finally{processing=false;}
@@ -397,11 +401,16 @@
     if(!book.open)book.showModal();
   }
   $('.fold-corner').onclick=()=>openArchive();
-  async function refreshBoard() {
+  async function showPinnedPaper(id){
+    setGaze(true);
+    await refreshBoard(id);
+  }
+  async function refreshBoard(newPinId) {
     const holder=$('#board-slips'), pinned=(await entries()).filter(r=>r.type==='wall').slice(-3);
     holder.replaceChildren();
     for(const row of pinned) {
       const slip=document.createElement('i');
+      if(row.id===newPinId)slip.classList.add('just-pinned');
       if(row.data)slip.append(thumb(row.data));
       else slip.textContent=row.text;
       holder.append(slip);
@@ -444,10 +453,11 @@
     if(!t || processing)return;processing=true;
     try{
       await recordNote(t);
-      await write(stamp(target==='黑板'?'wall':'throw',{text:t.text}));
+      const event=stamp(target==='黑板'?'wall':'throw',{text:t.text});
+      await write(event);
       tasks=tasks.filter(item=>item.id!==t.id);saveTasks();drawList();notes.close();
-      if(target==='黑板')refreshBoard();
-      setGaze(target==='黑板');sendFlight('ball',target);
+      if(target==='黑板')await showPinnedPaper(event.id);
+      else {setGaze(false);sendFlight('ball',target);}
     }finally{processing=false;}
   }
   for(const b of document.querySelectorAll('[data-sketch]'))b.onclick=()=>foldSketch(b.dataset.sketch);
@@ -492,5 +502,5 @@
     root.addEventListener('close',()=>{if(lift){clearTimeout(lift.timer);lift.ghost?.remove();lift=null;}docks.hidden=true;});
   }
   foldHandle(studio,'#lift-sketch,#paper',sketchDocks,'ball',()=>{});
-  foldHandle(notes,'.note-fold',noteDocks,'ball',h=>{chosenNote=h.closest('.task').dataset.note;});
+  foldHandle(notes,'.note-fold',noteDocks,'flat-note',h=>{chosenNote=h.closest('.task').dataset.note;});
 })();

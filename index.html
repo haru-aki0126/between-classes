@@ -42,7 +42,7 @@ dialog::backdrop { background: #39413b66 }
 #save-error { font-size:13px }
 </style>
 <link rel="stylesheet" href="studio.css?v=folds-1">
-<link rel="stylesheet" href="folds.css?v=board-2">
+<link rel="stylesheet" href="folds.css?v=flat-pin-1">
 <style>
 #hand-paper {display:block;width:100%;aspect-ratio:900/280;touch-action:none;cursor:grab;background:#eee7d6;border-radius:2px}
 #hand-paper:active {cursor:grabbing}
@@ -80,7 +80,7 @@ dialog::backdrop { background: #39413b66 }
   <button type="button" id="close-note" aria-label="收起便签">×</button>
   <ul id="task-list"></ul>
   <form id="task-form"><input id="task-input" aria-label="写一条便签" placeholder="写点什么…" required maxlength="240" autocomplete="off" autofocus><button aria-label="记下">↵</button></form>
-  <div id="throw-notes" hidden><span>将便签拖到</span><button data-throw="黑板">黑板</button><button data-throw="后排">后排</button></div>
+  <div id="throw-notes" hidden><span>拿起便签</span><button data-throw="黑板">贴上黑板</button><button data-throw="后排">扔向后排</button></div>
   <p id="save-error" role="status" hidden>浏览器暂时无法保存，记录只在本页保留。</p>
 </dialog>
 <script>
@@ -190,7 +190,7 @@ function drawList() {
       }, 160);
     });
     const fold = document.createElement('button');
-    fold.className='note-fold'; fold.textContent='◩'; fold.title='折起便签'; fold.setAttribute('aria-label','揉成纸团：'+task.text);
+    fold.className='note-fold'; fold.textContent='◩'; fold.title='拿起便签'; fold.setAttribute('aria-label','拿起便签：'+task.text);
     if (!task.id) task.id=crypto.randomUUID();
     row.dataset.note=task.id;
     row.append(check, title, fold);
@@ -257,6 +257,6 @@ drawList();
 <script src="pencil-sound.js?v=1"></script>
 <script src="studio.js?v=ink-4"></script>
 <script src="hand-paper.js?v=plane-rustle-3"></script>
-<script src="folds.js?v=ink-4"></script>
+<script src="folds.js?v=flat-pin-1"></script>
 </body>
 </html>

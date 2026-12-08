@@ -76,3 +76,11 @@
 #approach-board span {position:absolute;left:6%;bottom:9%;font:normal clamp(16px,3.8cqw,26px) serif;color:#eeeedeaa}
 .scene.board-view.board-close .pan {transform:translate(-70%,15%) scale(1.95)}
 .scene.board-view #board-slips i {pointer-events:auto;cursor:pointer}
+.drag-paper.flat-note {width:52px;aspect-ratio:1.35;background:#f1c9bc;border-radius:1px;transform:translate(-50%,-50%) rotate(-3deg)}
+@media (prefers-reduced-motion:no-preference) {
+  #board-slips .just-pinned {transform-origin:top center;animation:press-to-board .46s ease-out .65s backwards}
+  @keyframes press-to-board {
+    from {opacity:0;scale:1.025;box-shadow:1px 5px 5px #414b4033}
+    to {opacity:1;scale:1;box-shadow:1px 2px #414b4055}
+  }
+}
