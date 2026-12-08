@@ -1,0 +1,43 @@
+.book-entry,.album-entry,.ink-hit { position:absolute; border:0; background:transparent }
+.book-entry { left:5%; top:67%; width:20%; height:14%; cursor:zoom-in }
+.album-entry { left:10%; top:86.9%; width:39%; height:4.5%; cursor:zoom-in }
+.brush-size { display:inline-flex; align-items:center; gap:5px; font-size:14px }
+#brush-width { width:84px; accent-color:#718476 }
+#brush-value { min-width:2ch; font-variant-numeric:tabular-nums }
+#studio #eraser[aria-pressed="true"] { background:#dce4d7; border-color:#82917e }
+#studio,#album { width:min(92vw,650px); max-height:92svh; overflow:auto; padding:18px; color:#514e45; background:#faf4e6; border:1px solid #c5baa8; box-shadow:0 12px 46px #3c302833 }
+#album { width:min(90vw,500px); background:#e7eadc }
+.studio-head,.tools,.paste-tools,.crop-tools { display:flex; align-items:center; flex-wrap:wrap; gap:8px }
+.studio-head { justify-content:space-between; margin-bottom:10px }
+.studio-head h2 { margin:0; font:500 20px "Songti SC",serif; letter-spacing:.08em }
+#studio button,#album button { min-height:36px; padding:5px 11px; background:#fffaf0; border:1px solid #c7bdae; border-radius:6px }
+.studio-head .shut { font-size:20px }
+#studio button:disabled { opacity:.45 }
+.tools { margin-bottom:10px }
+#pen-name { margin-left:auto }
+.sheet { position:relative; overflow:hidden; background:#fffaf0; border:1px solid #d4caba; box-shadow:1px 3px #ded5c6 }
+#paper { display:block; width:100%; touch-action:none; cursor:crosshair }
+.paste-tools,.crop-tools { margin-top:10px }
+.paste-tools span,#cut p { font-size:14px }
+#piece-size { width:min(110px,30vw) }
+#photos { margin-top:12px; display:grid; grid-template-columns:repeat(3,1fr); gap:9px }
+#photos button { padding:5px 5px 11px; border-radius:2px }
+#photos img { aspect-ratio:1; object-fit:cover }
+#crop-area { width:fit-content; max-width:100%; margin:auto; position:relative; touch-action:none; user-select:none; cursor:crosshair; overflow:hidden }
+#crop-area img { width:auto; height:auto; max-width:100%; max-height:48svh; pointer-events:none }
+#crop-box { position:absolute; border:2px dashed white; box-shadow:0 0 0 100vmax #272c2a66; pointer-events:none }
+.ink-hit { top:14%; height:71%; padding:0; transform:translateX(-50%); border-radius:12px }
+.ink-hit:hover,.ink-hit:focus-visible { background:#fff8e840 }
+.feedback { font-size:14px; color:#783f35 }
+.feedback:empty,[hidden] { display:none!important }
+
+#pouch { max-height:90svh; overflow:auto; background:#f6efdf }
+.pouch-art { position:relative }
+#erase-mode { display:block; margin-bottom:8px; font-size:14px }
+#brush-width { width:clamp(100px,24vw,165px) }
+
+.pouch-hint { margin:0; padding:8px 12px 12px; text-align:center; font-size:14px }
+#rubber-ring { position:absolute; pointer-events:none; transform:translate(-50%,-50%); border:1px solid #4d5249; box-shadow:0 0 0 1px #fff9; border-radius:50% }
+#outline { position:absolute; inset:0; width:100%; height:100%; pointer-events:none }
+#outline path { fill:#ffe9ac3d; stroke:#fff; stroke-width:2px; filter:drop-shadow(0 0 1px #282c29) }
+#album button[aria-pressed=true] { background:#d7e3d0; border-color:#71846a }

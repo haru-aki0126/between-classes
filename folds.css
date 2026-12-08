@@ -1,0 +1,78 @@
+.scene {container-type:inline-size; touch-action:pan-x}
+.window-air,.curtain-tip,.fold-corner,.wall-corner,#visitor,#imprint,.flight-bit {position:absolute}
+.window-air {top:9%;left:1%;width:17%;height:18%;overflow:hidden;pointer-events:none}
+.window-air i {position:absolute;left:15%;top:55%;width:12%;height:3%;background:#979d73;border-radius:85% 5%;opacity:0}
+.window-air i:nth-child(2){left:38%;top:68%;animation-delay:.18s}
+.window-air i:nth-child(3){left:50%;top:38%;animation-delay:.4s}
+.curtain-tip {left:18.5%;top:0;width:9%;height:31%;background:url(classroom-pan.jpg) 20.33% 0 / 1111.11% 322.58%;clip-path:polygon(14% 0,84% 0,96% 96%,69% 100%,1% 98%);transform-origin:center top;pointer-events:none}
+.breeze .curtain-tip {animation:curtain 2.3s ease-in-out}
+.breeze .window-air i {animation-name:leaf;animation-duration:2s;animation-timing-function:ease-in-out}
+@keyframes curtain {35%{transform:skewX(3deg) rotate(-2deg)} 66%{transform:skewX(-1deg)}}
+@keyframes leaf {25%{opacity:.65} 70%{opacity:.5} to{opacity:0;transform:translate(280%,230%) rotate(75deg)}}
+.fold-corner {left:90%;top:77.2%;width:6.5%;height:3.6%;padding:0;border:none;background:linear-gradient(145deg,transparent 49%,#c7ae84 51%,#f1dbae 76%);transform:rotate(-4deg);filter:drop-shadow(0 1px 1px #82694455)}
+.fold-corner.has-folds {background:repeating-linear-gradient(142deg,transparent 0 49%,#c9aa7d 50% 53%,#ead5ac 55% 64%,#d7bd95 67% 70%,#f5e2bd 76%)}
+.wall-corner {left:79%;top:15%;width:10%;height:6%;background:#dfc490;transform:rotate(-4deg);border:1px solid #9a9373;border-bottom:3px solid #c5a87b;box-shadow:1px 2px #4c564c55}
+#visitor,.flight-bit,.drag-paper {width:12%;aspect-ratio:1.7;border:0;padding:0;background:none;filter:drop-shadow(1px 3px 2px #574a3440)}
+#visitor {left:53%;top:56%;z-index:2}
+.plane::before,.plane::after,.ball::before,.ball::after {content:"";position:absolute;inset:0;pointer-events:none}
+.plane::before {clip-path:polygon(0 21%,100% 0,32% 98%,34% 58%);background:linear-gradient(159deg,#fff8df 0 39%,#b5bba9 40% 47%,#e6e5d0 48% 100%)}
+.plane::after {clip-path:polygon(7% 25%,98% 1%,34% 58%);background:#e9dfbb}
+.ball::before {inset:10% 25%;clip-path:polygon(18% 8%,59% 0,89% 20%,100% 56%,81% 87%,48% 99%,13% 78%,0 39%);background:conic-gradient(from 35deg at 58% 55%,#f6ebd4,#d3c7b1 22%,#e7d9bd 23% 39%,#f8efdf 40% 65%,#cbbfae 66% 80%,#eee1c9 81%)}
+#imprint {left:55%;top:61%;width:8%;height:1.2%;border-radius:50%;background:#99865c;opacity:0;pointer-events:none}
+.flight-bit {z-index:5;left:52%;top:57%;pointer-events:none}
+.paper-dialog {width:min(94vw,630px);max-height:91svh;overflow:auto;padding:clamp(14px,3.5vw,28px);color:#515447;background:#f8f3e5;border:1px solid #cfc6b0;border-radius:5px 10px 7px 3px;box-shadow:2px 5px 0 #d5cbb8,0 16px 44px #31382530}
+.paper-dialog[open] {animation:unfold .32s ease-out}
+@keyframes unfold {from{opacity:0;transform:translateY(9px) scaleY(.92)}}
+.paper-dialog header,.date-turn,.page-foot,.paper-actions,.palette-tabs,.paper-docks,#throw-notes {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.paper-dialog header {justify-content:space-between;margin-bottom:12px}
+.paper-dialog h2 {margin:0;font:500 21px "Songti SC",serif;letter-spacing:.08em}
+.paper-dialog small,.date-turn,.page-foot {font-size:13px;color:#727364}
+.paper-dialog button,.paper-docks button,#throw-notes button {border:1px solid #c8c2ae;border-radius:5px;background:#fffaf0;padding:6px 10px;min-height:34px}
+.paper-dialog .paper-close {font-size:22px;border:0;background:transparent}
+#strip {display:block;width:100%;aspect-ratio:900/280;touch-action:none;background:#fff9e9;border:1px solid #cdc3a9;border-radius:2px;box-shadow:0 3px #e4dac7}
+.palette-tabs {gap:2px;margin:15px 0 4px}
+.palette-tabs button {background:none;border:0;border-bottom:2px solid transparent;border-radius:0}
+.palette-tabs button[aria-pressed=true]{border-color:#89987e;color:#465744}
+#scraps {display:flex;gap:8px;margin:8px 0 18px;flex-wrap:wrap}
+#scraps button {padding:3px 8px;touch-action:none;cursor:grab}
+#scraps canvas {width:46px;height:35px;display:block;margin:auto}
+#scraps span {font-size:12px}
+.paper-actions {border-top:1px solid #d9d2be;padding-top:10px}
+.paper-actions button,.page-foot button {font-size:13px}
+#keep-strip {background:#e2e8d8}
+.date-turn {justify-content:center}
+#crease-density {height:24px;display:flex;align-items:center;gap:3px;justify-content:center}
+#crease-density i {width:1px;height:12px;background:#baad93;transform:rotate(27deg)}
+#timeline {display:grid;gap:6px}
+#timeline .entry {display:flex;align-items:center;gap:12px;text-align:left;background:#fbf8ed;border:0;border-bottom:1px solid #ded6c2;padding:8px 10px;min-height:44px}
+.entry time {color:#797768;font-size:12px}
+.entry img,.entry canvas {width:64px;height:30px;object-fit:contain}
+#wall {background:#68796a;color:#fbf5e5}
+#wall-notes {display:flex;align-items:flex-start;flex-wrap:wrap;gap:12px}
+.wall-note {width:clamp(110px,37%,180px);padding:12px;background:#edd5aa;color:#5f5346;box-shadow:1px 3px 3px #303c322e;transform:rotate(-1.4deg);overflow-wrap:anywhere}
+.wall-note:nth-child(even) {transform:rotate(1.5deg);background:#e8c9bb}
+.wall-note canvas {display:block;width:100%}
+.wall-note time {font-size:11px}
+.page-foot {margin-top:8px}.page-foot #lift-sketch {margin-left:auto;touch-action:none}
+#sketch-docks,#throw-notes {justify-content:center;padding-top:8px}
+.note-fold {margin-left:auto;border:0;background:transparent;font-size:20px;touch-action:none}
+.task span {flex:1}
+.drag-paper {position:fixed;z-index:20;width:72px;pointer-events:none;transform:translate(-50%,-50%) rotate(-10deg)}
+.scrap-ghost {position:fixed;z-index:20;width:65px;pointer-events:none;transform:translate(-50%,-50%)}
+.paper-error:empty{display:none}
+@media(prefers-reduced-motion:reduce){.paper-dialog[open],.breeze *{animation:none!important}}
+.impact-trace {position:absolute;width:3%;height:.7%;border-bottom:1px solid #9c927d;border-radius:50%;pointer-events:none}
+#studio .sheet {position:relative}
+#studio #lift-sketch {position:absolute;bottom:0;right:0;width:clamp(28px,6%,42px);min-height:0;aspect-ratio:1;height:auto;border:0;border-radius:0;touch-action:none;color:transparent;background:linear-gradient(135deg,transparent 45%,#ebe1c8 46%,#cfc4a8 73%,#faf5e7 74%);clip-path:polygon(100% 0,100% 100%,0 100%)}
+#page-dent {position:absolute;pointer-events:none;left:52%;top:71.5%;width:16%;height:5.5%;background:url(classroom-pan.jpg) 61.9% 75.66% / 625% 1818.18%;opacity:0;mask-image:radial-gradient(ellipse,#000 30%,transparent 72%);transform-origin:50% 100%}
+.scene.board-view .pan {transform:translateY(0) scale(1.045);transform-origin:8% 18%}
+.pan {transform-origin:8% 18%}
+#board-slips {position:absolute;left:46%;top:18%;width:31%;height:6%;display:flex;align-items:start;gap:4%;pointer-events:none}
+#board-slips i {display:block;width:30%;max-height:100%;overflow:hidden;padding:1% 2%;background:#e6cda3;color:#786957;font:normal clamp(5px,1.3cqw,10px) serif;box-shadow:1px 2px #414b4055;transform:rotate(-3deg)}
+#board-slips i:nth-child(2){transform:rotate(3deg);background:#dfc2ac}
+#board-slips canvas {width:100%}
+#sketch-docks {position:sticky;bottom:0;padding:8px;background:#f6efdfed;z-index:1}
+#approach-board {position:absolute;left:33%;top:4.5%;width:67%;height:22%;border:0;background:transparent;cursor:zoom-in}
+#approach-board span {position:absolute;left:6%;bottom:9%;font:normal clamp(16px,3.8cqw,26px) serif;color:#eeeedeaa}
+.scene.board-view.board-close .pan {transform:translate(-70%,15%) scale(1.95)}
+.scene.board-view #board-slips i {pointer-events:auto;cursor:pointer}
