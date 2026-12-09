@@ -8,7 +8,7 @@
   const plate=document.createElement('canvas');
   plate.width=480; plate.height=300;
   const ink=plate.getContext('2d');
-  let active=false, exiting=false, frame=0, timer, entryTime, kind, token=0, focusBefore;
+  let active=false, exiting=false, frame=0, timer, kind, token=0, focusBefore;
   let pointer=null, marks=[], travel=0, veil, scraps=[], fleece=[],volume=true,audio,ambient,previousVolume;
   function read(key){try{return localStorage.getItem(key)}catch{return null}}
   function daily(){
@@ -59,12 +59,129 @@
     path('M0 577 Q260 484 493 541 T900 517 V900 H0Z','#e6ddc6');
     path('M62 669 Q425 642 821 686 L740 754 Q398 714 62 669Z','#dfd5bd');
   }
-  function drawToy(){
-    if(kind==='sheep'){sheep();for(const s of scraps){c.save();c.translate(s.x,s.y);c.rotate(s.a);c.drawImage(plate,s.u,s.v,94,46,-39,-17,78,34);c.restore()}}
-    if(kind==='board'){
-      c.fillStyle='#b9aa88';c.fillRect(169,284,562,334);
-      c.drawImage(plate,180,296,540,310);c.drawImage(veil,180,296,540,310);
+  let stage, dailyKind, cursor, wipes, memoryMask, reveal, dust, boardWords, rubbing, lastSnip, shearDistance;
+  const cue=$('#dream-cue');
+  const hint={
+    sheep:'按住羊毛，沿着毛尖慢慢剪',
+    board:'按住板擦或粉笔字，来回擦一擦',
+    paper:'沿纸翼拖动，让它落回掌心',
+    photo:'捏住右边的页角，向左翻'
+  };
+  function enterMotif(){
+    if(stage!=='opening'||dailyKind==='sheep'||!scraps.length)return;
+    kind=dailyKind;stage='motif';pointer=null;cursor=null;
+    nap.dataset.toy=kind;cue.textContent=hint[kind];
+    render(performance.now());
+  }
+  function scissors(p){
+    c.save();c.translate(p.x,p.y);c.rotate(-.45);
+    const angle=.12+.25*(.5+.5*Math.cos(shearDistance*.1));
+    for(const sign of [-1,1]){
+      c.save();c.rotate(sign*angle);
+      path('M-3 -3 L-35 0 Q-34 3 -3 3 L16 3 L16 -2Z','#bdc6bd','#757e72',1.8);
+      c.beginPath();c.ellipse(22,0,9,5,0,0,Math.PI*2);c.strokeStyle='#a77c63';c.lineWidth=4;c.stroke();
+      c.restore();
     }
+    oval(0,0,2.6,2.6,'#686e61');c.restore();
+  }
+  function drawShearing(now){
+    sheep();
+    for(const s of scraps){
+      const t=reduced.matches?1:Math.min(1,(now-s.born)/860);
+      const flutter=Math.sin(Math.PI*t);
+      const x=s.fromX+(s.x-s.fromX)*t+flutter*13, y=s.fromY+(s.y-s.fromY)*t*t;
+      c.save();c.translate(x,y);c.rotate(s.a*t+flutter*.4);
+      if(t<1){c.globalAlpha=1-t;oval(0,0,22,16,'#fff7e4')}
+      c.globalAlpha=t;
+      path('M-36 -17 L32 -19 L40 8 L31 18 L-37 16Z','#fbefd5','#bda98c',1.5);
+      c.save();c.clip(new Path2D('M-33 -15 L31 -16 L36 9 L29 14 L-34 14Z'));c.drawImage(plate,s.u,s.v,132,64,-35,-15,70,31);c.restore();
+      path('M30 18 l0 -9 10 -1',null,'#bdac92',1.3);
+      c.restore();
+    }
+    scissors(cursor||{x:564,y:509});
+  }
+  const bx=87,by=224,bw=726,bh=424;
+  function freshBoard(){
+    veil=document.createElement('canvas');veil.width=bw;veil.height=bh;
+    const v=veil.getContext('2d');
+    v.fillStyle='rgba(210,219,197,.12)';v.fillRect(0,0,bw,bh);
+    v.fillStyle='#ede9d4';v.textAlign='left';v.font='30px "Kaiti SC", KaiTi, serif';
+    v.fillText('星期三',48,64);v.font='22px "Kaiti SC", KaiTi, serif';v.fillText('函数与图像',49,133);
+    v.font='italic 29px Georgia, serif';v.fillText('y = x² − 2x',50,198);v.fillText('x = 1',89,264);
+    v.strokeStyle='#d5dcbe';v.lineWidth=2.6;v.beginPath();v.moveTo(385,245);v.lineTo(646,245);v.moveTo(500,307);v.lineTo(500,92);v.moveTo(396,126);v.quadraticCurveTo(510,420,621,117);v.stroke();
+    v.strokeStyle='#ded6a4';v.beginPath();v.moveTo(45,78);v.lineTo(190,80);v.stroke();
+    let seed=183;
+    const rand=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+    v.globalCompositeOperation='destination-out';v.fillStyle='rgba(0,0,0,.60)';
+    for(let i=0;i<14000;i++)v.fillRect(rand()*bw,rand()*bh,1.2,1.3);
+    v.globalCompositeOperation='source-over';
+    wipes=document.createElement('canvas');wipes.width=bw;wipes.height=bh;memoryMask=wipes.cloneNode();reveal=wipes.cloneNode();dust=[];
+  }
+  function drawBoard(now){
+    c.fillStyle='#e4dfcf';c.fillRect(0,0,900,900);
+    path('M0 130 L900 65 L900 122 L0 193Z','#eae5d7');
+    c.fillStyle='#b49d79';c.fillRect(bx-11,by-11,bw+22,bh+24);
+    c.fillStyle='#486357';c.fillRect(bx,by,bw,bh);
+    const r=reveal.getContext('2d');r.clearRect(0,0,bw,bh);
+    r.fillStyle='rgba(232,232,200,.49)';r.font='24px "Kaiti SC",KaiTi,serif';r.fillText(boardWords||'下课见',57,198,bw-100);
+    r.globalCompositeOperation='destination-in';r.drawImage(memoryMask,0,0);r.globalCompositeOperation='source-over';c.drawImage(reveal,bx,by);
+    c.drawImage(veil,bx,by);c.drawImage(wipes,bx,by);
+    path('M68 655 L830 655 L843 669 L59 669Z','#c8b38e','#a39076');
+    path('M654 655 l35 -2 M700 655 l22 1',null,'#f2e7cc',5);
+    const p=cursor||{x:282,y:647};c.save();c.translate(p.x,p.y);c.rotate(pointer?(pointer.angle||0):-.055);
+    c.fillStyle='#354e44';c.fillRect(-36,-11,72,25);c.fillStyle='#a17a54';c.fillRect(-37,-18,74,24);
+    c.fillStyle='#c8a783';c.fillRect(-34,-18,68,15);path('M-26 -13 q19 -2 43 1',null,'#b39575',1.5);c.restore();
+    for(const d of dust){const t=(now-d.t)/660;if(t>=1)continue;
+      c.globalAlpha=(1-t)*.62;oval(d.x+d.dx*t,d.y+32*t*t,1.7,1.2,'#e1dcc6');}
+    c.globalAlpha=1;
+  }
+  function rub(from,to,elapsed){
+    const dist=Math.hypot(to.x-from.x,to.y-from.y);
+    if(dist===0)return false;
+    const v=veil.getContext('2d'), w=wipes.getContext('2d');
+    const step=8, angle=Math.atan2(to.y-from.y,to.x-from.x);
+    pointer.angle=.19*Math.sin(2*angle);
+    let moved=false,i=step-pointer.remainder;
+    for(;i<=dist;i+=step){
+      const x=from.x+(to.x-from.x)*i/dist-bx,y=from.y+(to.y-from.y)*i/dist-by;
+      if(x < -34 || x>bw+34 || y < -16 || y>bh+16)continue;
+      v.save();v.translate(x,y);v.rotate(pointer.angle);v.globalCompositeOperation='destination-out';
+      v.fillStyle='rgba(0,0,0,'+Math.min(.35,.17*settings.sensitivity)+')';v.fillRect(-34,-13,68,26);
+      for(let k=-14;k<=14;k+=4){v.fillStyle='rgba(0,0,0,.06)';v.fillRect(-35,k,70,2)}v.restore();
+      w.save();w.translate(x,y);w.rotate(pointer.angle);w.clearRect(-34,-13,68,26);
+      w.fillStyle='rgba(211,216,190,.07)';w.fillRect(-33,-6,64,1.4);w.fillRect(-29,12,57,1);w.restore();
+      if(!reduced.matches&&Math.random()<.32)dust.push({x:x+bx,y:y+by+13,t:performance.now(),dx:Math.random()*12-6});
+      const m=memoryMask.getContext('2d');m.fillStyle='rgba(0,0,0,.07)';m.fillRect(x-32,y-11,64,22);
+      moved=true;
+    }
+    pointer.remainder=(pointer.remainder+dist)%step;
+    if(moved)toolSound('rub',Math.min(1,dist/Math.max(8,elapsed)));
+    return moved;
+  }
+  function toolSound(type,speed){
+    if(!volume||!audio||!ambient)return;
+    const now=audio.currentTime;
+    if(type==='snip'&&now-lastSnip<.08)return;
+    if(type==='snip')lastSnip=now;
+    if(type==='rub'&&rubbing){
+      rubbing.filter.frequency.setTargetAtTime(400+speed*1000,now,.04);
+      rubbing.gain.gain.cancelScheduledValues(now);rubbing.gain.gain.setTargetAtTime(.025+speed*.045,now,.03);
+      rubbing.gain.gain.setTargetAtTime(.0001,now+.055,.05);return;
+    }
+    const source=audio.createBufferSource(),filter=audio.createBiquadFilter(),gain=audio.createGain();
+    source.buffer=ambient.source.buffer;source.loop=true;filter.type='bandpass';filter.Q.value=type==='rub'?.68:1.7;
+    filter.frequency.value=type==='rub'?820:3600;gain.gain.setValueAtTime(.0001,now);
+    gain.gain.exponentialRampToValueAtTime(type==='rub'?.045:.09,now+.008);
+    gain.gain.setTargetAtTime(.0001,now+.032,type==='rub'?.055:.015);
+    source.connect(filter).connect(gain).connect(audio.destination);source.start(now);
+    source.onended=()=>{source.disconnect();filter.disconnect();gain.disconnect()};
+    if(type==='snip')source.stop(now+.14);else rubbing={source,filter,gain};
+  }
+  function releaseTool(){
+    pointer=null;cursor=null;
+    if(rubbing){const t=audio.currentTime;rubbing.gain.gain.cancelScheduledValues(t);rubbing.gain.gain.setTargetAtTime(.0001,t,.035);rubbing.source.stop(t+.2);rubbing=null}
+  }
+  function drawToy(){
     if(kind==='paper'){
       const t=Math.min(1,travel/380),x=308+t*158,y=322+200*t-60*Math.sin(Math.PI*t);
       c.save();c.translate(x,y);c.rotate(-.26+.44*t);
@@ -83,40 +200,62 @@
     }
   }
   function render(now){
-    if(!active)return;
-    const age=now-entryTime;world();c.lineCap=c.lineJoin='round';
-    const blend=kind==='sheep'?1:Math.min(1,Math.max(0,(age-1700)/950));
-    if(blend<1){c.save();c.globalAlpha=1-blend;sheep();c.restore()}
-    c.save();c.globalAlpha=blend;drawToy();c.restore();
-    cancelAnimationFrame(frame);if(age<2750)frame=requestAnimationFrame(render);
+    if(!active||!nap.classList.contains('dream-visible'))return;
+    c.lineCap=c.lineJoin='round';world();
+    if(kind==='sheep')drawShearing(now);
+    else if(kind==='board')drawBoard(now);
+    else drawToy();
+    dust=dust.filter(d=>now-d.t<660);
+    cancelAnimationFrame(frame);
+    if(dust.length||(!reduced.matches&&kind==='sheep'&&scraps.some(s=>now-s.born<870)))frame=requestAnimationFrame(render);
   }
   function prepare(){
-    pointer=null;travel=0;marks=[];scraps=[];fleece=[];
-    for(let row=-2;row<=2;row++)for(let col=-4;col<=4;col++)if(col*col/21+row*row/6<=1){
-      fleece.push({x:408+col*30+(row%2)*6,y:426+row*30,cut:false})}
-    veil=document.createElement('canvas');veil.width=540;veil.height=310;
-    const v=veil.getContext('2d');v.fillStyle='#829784';v.fillRect(0,0,540,310);v.strokeStyle='#92a391';v.lineWidth=2;
-    for(let i=0;i<80;i++){const x=(i*173)%525,y=(i*79)%310;v.beginPath();v.moveTo(x,y);v.lineTo(x+12,y+1);v.stroke()}
+    releaseTool();travel=0;marks=[];scraps=[];fleece=[];boardWords='';lastSnip=-2;shearDistance=0;
+    kind='sheep';stage='opening';nap.dataset.toy=kind;cue.textContent=hint.sheep;
+    for(let row=-2;row<=2;row++)for(let col=-4;col<=4;col++)if(col*col/21+row*row/6<=1)
+      fleece.push({x:408+col*30+(row%2)*6,y:426+row*30,cut:false});
+    freshBoard();
   }
-  function interact(p,prev){
-    const distance=Math.hypot(p.x-prev.x,p.y-prev.y)*settings.sensitivity;
-    if(distance<1)return;
-    if(kind==='sheep'){
-      const t=fleece.find(f=>!f.cut&&Math.hypot(p.x-f.x,p.y-f.y)<33);if(!t)return;t.cut=true;
-      scraps.push({x:t.x+(t.x-405)*.58,y:560+(scraps.length*23)%90,a:(t.x-405)*.003,u:Math.max(0,t.x-285)*1.4,v:Math.max(0,t.y-350)});
-    }else if(kind==='board'){
-      if(p.x<180||p.x>720||p.y<296||p.y>606)return;
-      const v=veil.getContext('2d');v.globalCompositeOperation='destination-out';v.lineWidth=42;v.lineCap='round';v.beginPath();v.moveTo(prev.x-180,prev.y-296);v.lineTo(p.x-180,p.y-296);v.stroke();
-    }else{
-      if(p.x<145||p.x>735||p.y<235||p.y>665)return;
-      travel=Math.max(0,Math.min(480,travel+(kind==='photo'?prev.x-p.x:distance*.65)));
+  function shear(p,prev){
+    const dx=p.x-prev.x,dy=p.y-prev.y,len=Math.hypot(dx,dy);
+    if(!len)return false;
+    shearDistance+=len;let touched=false;
+    for(const tuft of fleece){
+      if(tuft.cut)continue;
+      const u=Math.max(0,Math.min(1,((tuft.x-prev.x)*dx+(tuft.y-prev.y)*dy)/(len*len)));
+      if(Math.hypot(tuft.x-prev.x-u*dx,tuft.y-prev.y-u*dy)>21)continue;
+      tuft.progress=(tuft.progress||0)+Math.min(40,len)*settings.sensitivity;
+      touched=true;if(tuft.progress<19)continue;
+      tuft.cut=true;toolSound('snip',1);
+      scraps.push({fromX:tuft.x,fromY:tuft.y,x:tuft.x+(tuft.x-405)*.58,
+        y:568+(scraps.length*23)%70,a:(tuft.x-405)*.003,u:Math.max(0,tuft.x-285)*1.4,
+        v:Math.max(0,tuft.y-350),born:performance.now()});
+      if(dailyKind!=='sheep')cue.textContent='还可以继续剪，也可以轻点落下的纸片入梦';
     }
-    marks.push(p);if(marks.length>120)marks.shift();render(performance.now());
+    return touched;
   }
   function point(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*900/r.width,y:(e.clientY-r.top)*900/r.height}}
-  canvas.onpointerdown=e=>{if(!active||pointer)return;pointer={id:e.pointerId,p:point(e)};canvas.setPointerCapture(e.pointerId)};
-  canvas.onpointermove=e=>{if(!active||pointer?.id!==e.pointerId)return;const p=point(e);if(kind==='sheep'||performance.now()-entryTime>1750)interact(p,pointer.p);pointer.p=p};
-  canvas.onlostpointercapture=()=>{pointer=null};
+  canvas.onpointerdown=e=>{
+    if(!active||pointer||!nap.classList.contains('dream-visible'))return;
+    const p=point(e),now=performance.now();
+    if(kind==='sheep'&&dailyKind!=='sheep'&&scraps.some(s=>(reduced.matches||now-s.born>730)&&Math.abs(s.x-p.x)<44&&Math.abs(s.y-p.y)<27)){enterMotif();return}
+    if(kind==='board'&&(p.x<bx-8||p.x>bx+bw+8||p.y<by-8||p.y>by+bh+25))return;
+    pointer={id:e.pointerId,p,at:now,remainder:0};cursor=p;canvas.setPointerCapture(e.pointerId);render(now);
+  };
+  canvas.onpointermove=e=>{
+    if(!active||pointer?.id!==e.pointerId)return;
+    const p=point(e),prev=pointer.p,now=performance.now();
+    let touched=false;
+    if(kind==='board')touched=rub(prev,p,now-pointer.at);
+    else if(kind==='sheep')touched=shear(p,prev);
+    else if(p.x>145&&p.x<735&&p.y>235&&p.y<665){
+      const d=kind==='photo'?prev.x-p.x:Math.hypot(p.x-prev.x,p.y-prev.y)*.65;
+      travel=Math.max(0,Math.min(480,travel+d*settings.sensitivity));touched=d!==0;
+    }
+    if(touched){marks.push(p);if(marks.length>120)marks.shift()}
+    cursor=p;pointer.p=p;pointer.at=now;render(now);
+  };
+  canvas.onlostpointercapture=()=>{releaseTool();if(active)render(performance.now())};
   function startSound(){
     if(!volume)return;
     try{const A=window.AudioContext||window.webkitAudioContext;audio||=new A();audio.resume();const buffer=audio.createBuffer(1,audio.sampleRate*2,audio.sampleRate),a=buffer.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;
@@ -135,19 +274,19 @@
   }
   async function sleep(forced){
     if(active||exiting||document.querySelector('dialog[open]')||desk.classList.contains('board-view'))return;
-    active=true;const session=++token;kind=kinds.includes(forced)?forced:daily();
+    active=true;const session=++token;dailyKind=kinds.includes(forced)?forced:daily();
     focusBefore=document.activeElement;previousVolume=music.volume;softenMusic(previousVolume*.23);
     prepare();makePlate({});desk.classList.add('dozing');desk.querySelector('.pan').inert=true;
     for(const el of desk.children)if(el!==nap)el.inert=true;
     nap.hidden=false;nap.focus({preventScroll:true});startSound();
-    source().then(data=>{if(active&&session===token){makePlate(data);if(nap.classList.contains('dream-visible'))render(performance.now())}}).catch(()=>{});
+    source().then(data=>{if(active&&session===token){makePlate(data);boardWords=data.words;if(nap.classList.contains('dream-visible'))render(performance.now())}}).catch(()=>{});
     await wait(reduced.matches?0:580);if(!active||session!==token)return;
-    entryTime=performance.now();nap.classList.add('dream-visible');render(entryTime);
+    nap.classList.add('dream-visible');render(performance.now());
     timer=setTimeout(()=>wake(true),Math.max(3,settings.duration||60)*1000);
   }
   async function wake(ringing=false){
     if(!active)return;
-    active=false;exiting=true;token++;clearTimeout(timer);cancelAnimationFrame(frame);pointer=null;
+    active=false;exiting=true;token++;clearTimeout(timer);cancelAnimationFrame(frame);releaseTool();
     stopSound();if(ringing)bell();softenMusic(previousVolume);
     let save;
     if(marks.length){
@@ -174,7 +313,7 @@
     p.querySelector('select').onchange=e=>p.dataset.kind=e.target.value;
     p.querySelector('[data-debug-sleep]').onclick=()=>sleep(p.dataset.kind);
     p.querySelector('[data-debug-gaze]').onclick=()=>$('#look').click();
-    p.querySelector('[data-debug-sound]').onchange=e=>{volume=e.target.checked;if(!volume)stopSound();else if(active)startSound()};
+    p.querySelector('[data-debug-sound]').onchange=e=>{volume=e.target.checked;if(!volume){releaseTool();stopSound();}else if(active)startSound()};
     p.querySelector('[data-debug-speed]').oninput=e=>settings.sensitivity=Number(e.target.value);
     p.querySelector('[data-debug-duration]').oninput=e=>settings.duration=Number(e.target.value);
     p.querySelector('[data-debug-reset]').onclick=()=>{if(confirm('清除本网站的本地设置？画册和档案仍保存在浏览器中。')){for(const key of Object.keys(localStorage))if(key.startsWith('classroom.'))localStorage.removeItem(key);window.location.reload()}};

@@ -64,3 +64,5 @@
 .wake-cue {position:absolute;bottom:3%;right:4%;font:12px system-ui;color:#706c60;pointer-events:none}
 #dream-debug{position:fixed;bottom:0;left:0;z-index:50;background:white;padding:8px;color:#333}
 @media(prefers-reduced-motion:reduce){.scene .pan,#nap{transition-duration:.01s}.scene.dozing .pan{transform:translateY(-33.333333%)}}
+
+#dream-cue {position:absolute;left:5%;bottom:8%;max-width:80%;font:clamp(12px,1.8vw,15px)/1.55 "Songti SC",serif;color:#685f51;pointer-events:none}

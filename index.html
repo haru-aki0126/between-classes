@@ -41,7 +41,7 @@ dialog::backdrop { background: #39413b66 }
 #task-form:has(input:placeholder-shown) button { visibility:hidden }
 #save-error { font-size:13px }
 </style>
-<link rel="stylesheet" href="studio.css?v=desknap2">
+<link rel="stylesheet" href="studio.css?v=chalk-wool3">
 <link rel="stylesheet" href="folds.css?v=board-notes-1">
 <style>
 #hand-paper {display:block;width:100%;aspect-ratio:900/280;touch-action:none;cursor:grab;background:#eee7d6;border-radius:2px}
@@ -71,6 +71,7 @@ dialog::backdrop { background: #39413b66 }
     <button type="button" id="look" class="round" aria-label="抬头看向窗边" aria-controls="pan">↑</button>
     <div id="nap" hidden role="region" aria-label="午睡梦境" tabindex="-1">
       <canvas id="dream-canvas" width="900" height="900" aria-label="拖动梦里的纸，可以轻剪、擦拭、折叠和翻页"></canvas>
+      <small id="dream-cue"></small>
       <small class="wake-cue">Esc 醒来</small>
     </div>
   </section>
@@ -264,5 +265,5 @@ drawList();
 <script src="studio.js?v=nap-1"></script>
 <script src="hand-paper.js?v=soft-pinch-1"></script>
 <script src="folds.js?v=wall-only-1"></script>
-<script src="nap.js?v=desknap2"></script></body>
+<script src="nap.js?v=chalk-wool3"></script></body>
 </html>
