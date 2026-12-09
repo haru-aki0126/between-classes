@@ -181,15 +181,82 @@
     pointer=null;cursor=null;
     if(rubbing){const t=audio.currentTime;rubbing.gain.gain.cancelScheduledValues(t);rubbing.gain.gain.setTargetAtTime(.0001,t,.035);rubbing.source.stop(t+.2);rubbing=null}
   }
-  function drawToy(){
-    if(kind==='paper'){
-      const t=Math.min(1,travel/380),x=308+t*158,y=322+200*t-60*Math.sin(Math.PI*t);
-      c.save();c.translate(x,y);c.rotate(-.26+.44*t);
-      const outline='M-126 0 L128 -45 L32 74 L5 29 L-22 36Z';
-      c.save();c.clip(new Path2D(outline));c.drawImage(plate,-128,-46,260,125);c.restore();
-      path(outline,null,'#ad9e87');path('M-126 0 L5 29 L128 -45 L-22 36Z','#e5d9bc','#b7aa94');c.restore();
-      path('M650 773 Q568 694 493 640 Q457 631 425 602 Q399 575 413 571 Q428 570 465 591 Q389 544 407 536 Q417 532 439 547 L489 572 Q465 549 479 544 Q490 542 523 568 Q554 589 568 616 L703 713Z','#e9cdb3','#bda794');
+  const palmInk=document.createElement('canvas');
+  palmInk.width=480;palmInk.height=300;
+  const nib=palmInk.getContext('2d');
+  let planeState='arriving', opening=0, openTarget=0, lastPaint=0, tossedAt=0, lift=0, hasDoodle=false;
+  const planeHints={
+    arriving:hint.paper, landed:'轻点掌心的纸飞机，摊开看看',
+    open:'在纸上划几笔，或把右下角向里折',
+    folded:'按住飞机往上抛，松手让它飞一圈；轻点可再展开',
+    flying:''
+  };
+  function planeTo(state){
+    planeState=state;cue.textContent=planeHints[state];
+  }
+  function onWing(p){return Math.abs(p.x-468)<126&&Math.abs(p.y-(528-lift))<64}
+  function inSheet(p){return p.x>=268&&p.x<=664&&p.y>=350&&p.y<=598}
+  function planeDown(p){
+    if(planeState==='arriving')return 'guide';
+    if(planeState==='landed'||planeState==='folded')return onWing(p)?'wing':null;
+    if(planeState!=='open'||opening<.97||!inSheet(p))return null;
+    return (664-p.x)+(598-p.y)<72?'corner':'ink';
+  }
+  function planeMove(p,prev,action){
+    const d=Math.hypot(p.x-prev.x,p.y-prev.y);
+    if(!d)return false;
+    if(action==='guide'&&planeState==='arriving'){
+      travel=Math.min(380,travel+d*settings.sensitivity);
+      if(travel===380)planeTo('landed');
+    }else if(action==='corner'){
+      openTarget=1-Math.min(1,Math.max(0,(pointer.start.x-p.x+pointer.start.y-p.y)/150));
+    }else if(action==='ink'){
+      const pos=q=>[(q.x-268)*480/396,(q.y-350)*300/248];
+      nib.strokeStyle='#6b8190';nib.lineWidth=3;nib.lineCap=nib.lineJoin='round';
+      nib.beginPath();nib.moveTo(...pos(prev));nib.lineTo(...pos(p));nib.stroke();hasDoodle=true;
+    }else if(action==='wing'&&planeState==='folded'){
+      lift=Math.min(85,Math.max(0,pointer.start.y-p.y));
+    }else return false;
+    return true;
+  }
+  function planeUp(p,cancelled){
+    if(pointer.action==='corner'){
+      if(!cancelled&&openTarget<.66){openTarget=0;planeTo('folded')}else openTarget=1;
+    }else if(pointer.action==='wing'&&!cancelled){
+      if(planeState==='folded'&&pointer.start.y-p.y>40){
+        tossedAt=performance.now();planeTo('flying');
+      }else if(Math.hypot(p.x-pointer.start.x,p.y-pointer.start.y)<15){
+        openTarget=1;planeTo('open');
+      }
     }
+    lift=0;
+  }
+  function palmPlane(now){
+    const dt=Math.min(80,Math.max(0,now-lastPaint));lastPaint=now;
+    opening=reduced.matches?openTarget:openTarget+(opening-openTarget)*Math.exp(-dt/84);
+    if(Math.abs(opening-openTarget)<.004)opening=openTarget;
+    path('M650 773 Q568 694 493 640 Q457 631 425 602 Q399 575 413 571 Q428 570 465 591 Q389 544 407 536 Q417 532 439 547 L489 572 Q465 549 479 544 Q490 542 523 568 Q554 589 568 616 L703 713Z','#e9cdb3','#bda794');
+    const t=Math.min(1,travel/380);
+    let x=308+t*158,y=322+200*t-60*Math.sin(Math.PI*t)-lift,a=-.26+.44*t,scale=1;
+    if(planeState==='flying'){
+      const u=Math.min(1,(now-tossedAt)/(reduced.matches?160:1650));
+      if(!reduced.matches){x+=156*Math.sin(u*2*Math.PI);y-=257*Math.sin(Math.PI*u);a+=.42*Math.sin(2*Math.PI*u);scale-=.38*Math.sin(Math.PI*u)}
+      if(u===1)planeTo('folded');
+    }
+    c.save();c.translate(x,y);c.rotate(a);c.scale(scale,scale);c.globalAlpha=1-opening;
+    const outline='M-126 0 L128 -45 L32 74 L5 29 L-22 36Z';
+    c.save();c.clip(new Path2D(outline));c.drawImage(plate,-128,-46,260,125);c.drawImage(palmInk,-128,-46,260,125);c.restore();
+    path(outline,null,'#ad9e87');path('M-126 0 L5 29 L128 -45 L-22 36Z','#e5d9bc','#b7aa94');c.restore();
+    if(opening>0){
+      c.save();c.translate(466,522-48*opening);c.scale(.53+.47*opening,.13+.87*opening);c.rotate((1-opening)*.16);
+      c.globalAlpha=opening;c.shadowColor='#7569513b';c.shadowBlur=9;c.shadowOffsetY=5;
+      c.drawImage(plate,-198,-124,396,248);c.shadowColor='transparent';c.drawImage(palmInk,-198,-124,396,248);
+      path('M-198 -124 L0 0 L198 -124 M0 0 L-76 124',null,'#b8ab8e66',1.4);
+      path('M198 87 L198 124 L161 124Z','#cdbf9e');path('M198 87 Q181 97 161 124 L163 91Z','#fff8e3','#bbac90',1.3);c.restore();
+    }
+  }
+  function drawToy(now){
+    if(kind==='paper')palmPlane(now);
     if(kind==='photo'){
       c.fillStyle='#c0ae90';c.fillRect(176,314,548,324);
       c.fillStyle='#fff7e6';c.fillRect(188,302,526,326);
@@ -204,13 +271,13 @@
     c.lineCap=c.lineJoin='round';world();
     if(kind==='sheep')drawShearing(now);
     else if(kind==='board')drawBoard(now);
-    else drawToy();
+    else drawToy(now);
     dust=dust.filter(d=>now-d.t<660);
     cancelAnimationFrame(frame);
-    if(dust.length||(!reduced.matches&&kind==='sheep'&&scraps.some(s=>now-s.born<870)))frame=requestAnimationFrame(render);
+    if((kind==='paper'&&(opening!==openTarget||planeState==='flying'))||dust.length||(!reduced.matches&&kind==='sheep'&&scraps.some(s=>now-s.born<870)))frame=requestAnimationFrame(render);
   }
   function prepare(){
-    releaseTool();travel=0;marks=[];scraps=[];fleece=[];boardWords='';lastSnip=-2;shearDistance=0;
+    releaseTool();travel=0;planeState='arriving';opening=openTarget=lift=0;hasDoodle=false;lastPaint=performance.now();nib.clearRect(0,0,480,300);marks=[];scraps=[];fleece=[];boardWords='';lastSnip=-2;shearDistance=0;
     kind='sheep';stage='opening';nap.dataset.toy=kind;cue.textContent=hint.sheep;
     for(let row=-2;row<=2;row++)for(let col=-4;col<=4;col++)if(col*col/21+row*row/6<=1)
       fleece.push({x:408+col*30+(row%2)*6,y:426+row*30,cut:false});
@@ -240,7 +307,9 @@
     const p=point(e),now=performance.now();
     if(kind==='sheep'&&dailyKind!=='sheep'&&scraps.some(s=>(reduced.matches||now-s.born>730)&&Math.abs(s.x-p.x)<44&&Math.abs(s.y-p.y)<27)){enterMotif();return}
     if(kind==='board'&&(p.x<bx-8||p.x>bx+bw+8||p.y<by-8||p.y>by+bh+25))return;
-    pointer={id:e.pointerId,p,at:now,remainder:0};cursor=p;canvas.setPointerCapture(e.pointerId);render(now);
+    const action=kind==='paper'?planeDown(p):null;
+    if(kind==='paper'&&!action)return;
+    pointer={id:e.pointerId,p,start:p,at:now,remainder:0,action};cursor=p;canvas.setPointerCapture(e.pointerId);render(now);
   };
   canvas.onpointermove=e=>{
     if(!active||pointer?.id!==e.pointerId)return;
@@ -248,14 +317,24 @@
     let touched=false;
     if(kind==='board')touched=rub(prev,p,now-pointer.at);
     else if(kind==='sheep')touched=shear(p,prev);
+    else if(kind==='paper')touched=planeMove(p,prev,pointer.action);
     else if(p.x>145&&p.x<735&&p.y>235&&p.y<665){
-      const d=kind==='photo'?prev.x-p.x:Math.hypot(p.x-prev.x,p.y-prev.y)*.65;
+      const d=prev.x-p.x;
       travel=Math.max(0,Math.min(480,travel+d*settings.sensitivity));touched=d!==0;
     }
     if(touched){marks.push(p);if(marks.length>120)marks.shift()}
     cursor=p;pointer.p=p;pointer.at=now;render(now);
   };
-  canvas.onlostpointercapture=()=>{releaseTool();if(active)render(performance.now())};
+  canvas.onpointerup=e=>{
+    if(pointer?.id!==e.pointerId)return;
+    if(kind==='paper')planeUp(point(e),false);
+    releaseTool();render(performance.now());
+  };
+  canvas.onlostpointercapture=()=>{
+    if(!pointer)return;
+    if(kind==='paper')planeUp(pointer.p,true);
+    releaseTool();if(active)render(performance.now());
+  };
   function startSound(){
     if(!volume)return;
     try{const A=window.AudioContext||window.webkitAudioContext;audio||=new A();audio.resume();const buffer=audio.createBuffer(1,audio.sampleRate*2,audio.sampleRate),a=buffer.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;
@@ -293,7 +372,9 @@
       const residue=document.createElement('canvas');residue.width=1000;residue.height=760;
       const r=residue.getContext('2d'),last=marks.at(-1);r.translate(740,570);r.rotate(-.09);
       r.beginPath();r.moveTo(-65,-33);r.lineTo(66,-29);r.lineTo(57,21);r.lineTo(14,29);r.lineTo(-58,26);r.closePath();r.clip();
-      r.drawImage(canvas,Math.min(740,Math.max(0,last.x-80)),Math.min(800,Math.max(0,last.y-50)),160,100,-74,-42,148,84);
+      if(kind==='paper'&&hasDoodle){
+        r.drawImage(plate,-70,-36,140,72);r.drawImage(palmInk,-70,-36,140,72);
+      }else r.drawImage(canvas,Math.min(740,Math.max(0,last.x-80)),Math.min(800,Math.max(0,last.y-50)),160,100,-74,-42,148,84);
       save=window.deskSketch.addDreamRemnant(residue);
     }
     nap.classList.remove('dream-visible');desk.classList.remove('dozing');
