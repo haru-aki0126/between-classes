@@ -53,9 +53,14 @@
 .decor-choice canvas {display:block;width:100%;height:auto}
 .decor-choice:hover,.decor-choice:focus-visible {outline:2px solid #9aa88c;outline-offset:2px}
 
-#rest{position:absolute;left:45%;top:77%;border:0;background:#fcf6e3aa;border-radius:50%;width:36px;height:36px;color:#748272}
-#nap{width:min(94vw,900px);max-height:90vh;background:#e8e4d4;box-shadow:0 0 70px #f5ead8;border-radius:5px}
-#nap::backdrop{background:#414b40b8}#dream-canvas{display:block;width:100%;touch-action:none}#wake{position:absolute;right:14px;top:12px;border:0;border-radius:50%;padding:10px;background:#f7f0da;color:#748272}
-#dream-debug{position:fixed;bottom:0;left:0;z-index:50;background:white;padding:8px;color:#333}
 
-#nap.sleeping::backdrop{animation:dream-light 1.5s ease both}@keyframes dream-light{from{background:#414b4000}to{background:#414b40b8}}
+.scene .pan { transform-origin:50% 76%; transition:transform 1.1s cubic-bezier(.42,0,.24,1),filter 1.3s }
+.scene.dozing .pan { transform:translateY(-36%) scale(1.12) rotate(-1.6deg); filter:blur(3px) saturate(.67) }
+.scene.dozing > :is(#look,#visitor,#imprint) {visibility:hidden}
+#nap {position:absolute;inset:0;z-index:22;overflow:hidden;outline:0;opacity:0;background:#ece5d4;transition:opacity 1.1s ease;pointer-events:auto}
+#nap.dream-visible {opacity:1}
+#dream-canvas {width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#dream-canvas:active {cursor:grabbing}
+.wake-cue {position:absolute;bottom:3%;right:4%;font:12px system-ui;color:#706c60;pointer-events:none}
+#dream-debug{position:fixed;bottom:0;left:0;z-index:50;background:white;padding:8px;color:#333}
+@media(prefers-reduced-motion:reduce){.scene .pan,#nap{transition-duration:.01s}.scene.dozing .pan{transform:translateY(-33.333333%)}}
