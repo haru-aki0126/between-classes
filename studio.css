@@ -52,3 +52,10 @@
 #decor-options .decor-choice {padding:6px;background:#f8f2e5;min-width:0;cursor:pointer}
 .decor-choice canvas {display:block;width:100%;height:auto}
 .decor-choice:hover,.decor-choice:focus-visible {outline:2px solid #9aa88c;outline-offset:2px}
+
+#rest{position:absolute;left:45%;top:77%;border:0;background:#fcf6e3aa;border-radius:50%;width:36px;height:36px;color:#748272}
+#nap{width:min(94vw,900px);max-height:90vh;background:#e8e4d4;box-shadow:0 0 70px #f5ead8;border-radius:5px}
+#nap::backdrop{background:#414b40b8}#dream-canvas{display:block;width:100%;touch-action:none}#wake{position:absolute;right:14px;top:12px;border:0;border-radius:50%;padding:10px;background:#f7f0da;color:#748272}
+#dream-debug{position:fixed;bottom:0;left:0;z-index:50;background:white;padding:8px;color:#333}
+
+#nap.sleeping::backdrop{animation:dream-light 1.5s ease both}@keyframes dream-light{from{background:#414b4000}to{background:#414b40b8}}

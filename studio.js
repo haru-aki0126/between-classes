@@ -128,6 +128,7 @@
   })();
   function save() {
     const number=pageNumber;
+    if(new Date().getHours()<12){try{const day=new Date().toLocaleDateString('en-CA');localStorage.setItem('classroom.morning.sketch.'+day,paper.toDataURL('image/webp',.7));}catch{}}
     return put('pages', {base:backing.toDataURL(), marks:marks.toDataURL()}, pageKey(number)).then(()=>
       window.dispatchEvent(new CustomEvent('sketch-saved',{detail:number}))).catch(() => warn(studio, '本机保存失败，请保持本页打开。'));
   }
@@ -148,6 +149,8 @@
   $('#new-sketch').onclick=()=>turnPage(pageCount+1,true);
   window.deskSketch={
     number:()=>pageNumber,
+    addDreamRemnant:async image=>{await ready;checkpoint(true);base.drawImage(image,0,0);render();await save();},
+
     liftStroke(pointerId) {
       if (!gesture || gesture.id!==pointerId || piece || erasing || !history.length) return false;
       for (const brush of gesture.contexts) brush.restore();

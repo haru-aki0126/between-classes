@@ -41,7 +41,7 @@ dialog::backdrop { background: #39413b66 }
 #task-form:has(input:placeholder-shown) button { visibility:hidden }
 #save-error { font-size:13px }
 </style>
-<link rel="stylesheet" href="studio.css?v=decor-images-2">
+<link rel="stylesheet" href="studio.css?v=nap-1">
 <link rel="stylesheet" href="folds.css?v=board-notes-1">
 <style>
 #hand-paper {display:block;width:100%;aspect-ratio:900/280;touch-action:none;cursor:grab;background:#eee7d6;border-radius:2px}
@@ -65,7 +65,7 @@ dialog::backdrop { background: #39413b66 }
       <button type="button" class="case" aria-label="打开笔袋" aria-haspopup="dialog" aria-controls="pouch"></button>
       <button type="button" class="book-entry" aria-label="打开绘画拼贴本" title="翻开拼贴本"></button>
       <button type="button" class="album-entry" aria-label="打开桌肚里的相册"></button>
-      <button type="button" class="music-entry" aria-label="打开随身听">♫</button><button type="button" class="note-tab" aria-label="打开便签" aria-haspopup="dialog" aria-controls="notes"><span aria-hidden="true"></span></button>
+      <button type="button" id="rest" aria-label="趴下休息">☾</button><button type="button" class="music-entry" aria-label="打开随身听">♫</button><button type="button" class="note-tab" aria-label="打开便签" aria-haspopup="dialog" aria-controls="notes"><span aria-hidden="true"></span></button>
     </div>
     <div id="imprint" aria-hidden="true"></div><button id="visitor" hidden></button>
     <button type="button" id="look" class="round" aria-label="抬头看向窗边" aria-controls="pan">↑</button>
@@ -222,7 +222,7 @@ window.addEventListener('storage', event => {
 loadTasks();
 drawList();
 </script>
-<dialog id="music" aria-label="随身听"><div class="studio-head"><h2>随身听</h2><button id="close-music">×</button></div><label>选择音乐 <input type="file" id="music-file" accept="audio/*"></label><audio id="music-player" controls></audio></dialog>
+<dialog id="nap"><canvas id="dream-canvas" width="900" height="560" aria-label="梦里的纸，按住拖动"></canvas><button id="wake" aria-label="醒来">☼</button></dialog><aside id="dream-debug" hidden><select aria-label="梦境"><option value="">每日随机</option><option value="sheep">羊羊</option><option value="board">黑板</option><option value="paper">纸</option><option value="photo">照片</option></select><button data-debug-sleep>趴睡</button><button data-debug-gaze>抬头低头</button><label><input type="checkbox" data-debug-sound checked>梦境音效</label><label>手感 <input type="range" data-debug-speed min=".5" max="2" step=".1" value="1"></label><label>午休秒数 <input type="number" data-debug-duration min="3" max="600" value="60"></label><button data-debug-reset>重置本地设置</button></aside><dialog id="music" aria-label="随身听"><div class="studio-head"><h2>随身听</h2><button id="close-music">×</button></div><label>选择音乐 <input type="file" id="music-file" accept="audio/*"></label><audio id="music-player" controls></audio></dialog>
 <dialog id="studio" aria-label="绘画拼贴本">
   <div class="studio-head"><h2>绘画拼贴本</h2><button class="shut" aria-label="合上拼贴本">×</button></div>
   <div class="tools"><button id="inks">笔袋</button><button id="stickers">胶带与贴纸</button><button id="eraser" aria-pressed="false">橡皮擦</button><label class="brush-size">粗细 <input id="brush-width" aria-label="粗细" type="range" min="1" max="96" value="6"><output id="brush-value" for="brush-width">6</output></label><button id="pick-photo" aria-label="打开相册" title="打开相册">▧</button><button id="undo" disabled>撤销</button><button id="clear-page">清空画纸</button><small id="pen-name">铅笔</small></div>
@@ -257,8 +257,8 @@ drawList();
 <div id="crease-density" aria-label="当天的折痕"></div><div id="timeline"></div></dialog>
 <dialog id="wall" class="paper-dialog" aria-label="黑板便签墙"><header><h2>黑板一角</h2><button class="paper-close" aria-label="离开便签墙">×</button></header><div id="wall-notes"></div></dialog>
 <script src="pencil-sound.js?v=1"></script>
-<script src="studio.js?v=decor-images-2"></script>
+<script src="studio.js?v=nap-1"></script>
 <script src="hand-paper.js?v=soft-pinch-1"></script>
 <script src="folds.js?v=wall-only-1"></script>
-</body>
+<script src="nap.js?v=1"></script></body>
 </html>
