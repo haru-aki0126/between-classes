@@ -128,10 +128,18 @@
     const wasUp=looking;looking=e.detail;gazeSequence++;breeze();
     if(looking)hideVisitor();else if(wasUp)receive(false);
   });
-  document.addEventListener('keydown',e=>{
-    if(e.shiftKey && e.altKey && e.code==='KeyP' && !e.repeat && !document.querySelector('dialog[open]')){
-      e.preventDefault();if(!looking)receive(true);
-    }
+  let callingPaper=false;
+  document.addEventListener('keydown',async e=>{
+    const plainP=e.key.toLowerCase()==='p' && !e.altKey && !e.shiftKey;
+    const debugP=e.code==='KeyP' && e.altKey && e.shiftKey;
+    if ((!plainP && !debugP) || e.ctrlKey || e.metaKey || e.repeat || e.isComposing || e.defaultPrevented) return;
+    if (looking || !$('#nap').hidden || document.querySelector('dialog[open]')) return;
+    if (e.target.isContentEditable || e.target.closest?.('input,textarea,select')) return;
+    e.preventDefault();
+    if (callingPaper || (plainP && visitorRow)) return;
+    callingPaper=true;
+    try { await receive(true); }
+    finally { callingPaper=false; }
   });
   visitor.onclick=()=>{const row=visitorRow;if(!row)return;hideVisitor();openStrip(row);};
   for(const d of [ribbon,book,wall])d.querySelector('.paper-close').onclick=()=>d.close();
