@@ -41,7 +41,7 @@ dialog::backdrop { background: #39413b66 }
 #task-form:has(input:placeholder-shown) button { visibility:hidden }
 #save-error { font-size:13px }
 </style>
-<link rel="stylesheet" href="studio.css?v=opening7">
+<link rel="stylesheet" href="studio.css?v=blueink8">
 <link rel="stylesheet" href="folds.css?v=board-notes-1">
 <style>
 #hand-paper {display:block;width:100%;aspect-ratio:900/280;touch-action:none;cursor:grab;background:#eee7d6;border-radius:2px}
@@ -64,6 +64,7 @@ dialog::backdrop { background: #39413b66 }
       <small id="pencil-hint" aria-live="polite"></small>
     </div>
     <button id="incoming-note" aria-label="展开匿名纸条" hidden></button>
+    <button id="story-object" aria-label="看看桌上的东西" hidden></button>
     <button id="door-arrow" hidden aria-label="出门去走廊"><span>→</span> 出门</button>
     <div class="pan" id="pan">
       <img width="1024" height="1536" style="height:auto" src="classroom-pan.jpg" alt="左手边书立里挤着课本，试卷搭在画本上，右边的书堆上放着合起的绿色笔袋。桌沿下是敞开的桌肚。">
@@ -90,7 +91,13 @@ dialog::backdrop { background: #39413b66 }
   <img src="hallway.png" alt="教室外的空走廊，左手边是公告栏，另一侧是朝向操场的窗户。">
   <button id="notice" class="clue" aria-label="查看公告栏"></button>
   <button id="sill" class="clue" aria-label="翻看窗台的画本"></button>
+  <button id="office" class="clue" aria-label="走到办公室门口" hidden></button>
+  <span id="hall-hint"></span>
   <button id="go-back">← 回教室</button>
+</dialog>
+<dialog id="recollection" aria-labelledby="memory-title">
+  <button class="memory-close" aria-label="合上这一页">×</button>
+  <article></article>
 </dialog>
 <dialog id="classmate" aria-label="纸上的字">
   <button class="letter-close" aria-label="收起纸条">×</button>
@@ -285,6 +292,7 @@ drawList();
 <script src="pencil-sound.js?v=1"></script>
 <script src="studio.js?v=nap-1"></script>
 <script src="hand-paper.js?v=soft-pinch-1"></script>
-<script src="folds.js?v=opening7"></script>
-<script src="nap.js?v=opening7"></script></body>
+<script src="memories.js?v=blueink8"></script>
+<script src="folds.js?v=blueink8"></script>
+<script src="nap.js?v=blueink8"></script></body>
 </html>

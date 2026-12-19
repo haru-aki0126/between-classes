@@ -127,14 +127,8 @@
   }
   const letter=$('#classmate');
   const hall=$('#hallway'), folded=$('#incoming-note'), exit=$('#door-arrow');
-  const messages=[
-    '大画家，今天怎么把本子藏起来了？\n大家还等着看呢。',
-    '你不会真以为他们在夸你吧？',
-    '就开个玩笑。\n至于一进教室就不说话吗？'
-  ];
-  const noticeText='公告栏上钉着一张画。画里的走廊和这里一模一样。\n只是画里的窗台上，少了一本画册。';
-  const reverseText='纸背上有两种笔迹。\n「传到后排看看。」\n另一行被擦得很淡，只认得出一个「别」字。';
-  const bookText='这是我的画本。\n昨天放学时，我明明把它塞进了桌肚。';
+  const message='原来你当时觉得这样不好啊。';
+  const memories=createMemories({sound,anim,read:()=>chapter,remember});
   const hallSteps=['door','window','page'];
   let chapter, busy=false;
   const storyReady=entries().then(rows=>{
@@ -142,18 +136,20 @@
     // Resume a previous build at its last shared scene, keeping the saved record intact.
     if(chapter?.step==='finished')chapter=null;
     if(chapter?.step==='choose')chapter={...chapter,step:'page'};
+    // Older saves enter the new recollections at the exhibition, with personal work untouched.
+    if(chapter&&!chapter.storyVersion)chapter={...chapter,storyVersion:1,beat:0,notes:[message],
+      step:hallSteps.includes(chapter.step)?'door':chapter.step};
     updateScene();
   });
   function updateScene(){
     const step=chapter?.step;
     const canLeave=hallSteps.includes(step);
-    scene.classList.toggle('overcast',!!step);
+    scene.classList.toggle('overcast',!!step && !memories.resting());
     scene.dataset.story=step||'';
     exit.hidden=!looking||!canLeave;
-    $('#notice').classList.toggle('glint',step==='door');
-    $('#sill').classList.toggle('glint',step==='window');
+    memories.mark(canLeave,looking);
     const hints={unread:'展开纸条',dream:'Z  趴一会儿'};
-    $('#pencil-hint').textContent=canLeave?'↑  抬头看看':hints[step]||'';
+    $('#pencil-hint').textContent=canLeave?memories.hint():hints[step]||'';
     if(step==='unread'&&!looking && !hall.open)folded.hidden=false;
     else if(looking||step!=='unread')folded.hidden=true;
   }
@@ -171,12 +167,11 @@
     try{
       await storyReady;
       if(!folded.hidden){await openAnonymous();return}
+      if(chapter && memories.fromDesk())return;
       if(!chapter){
-        const first=stamp('corridor',{step:'unread',notes:[messages[0]],text:'走廊'});
+        const first=stamp('corridor',{step:'unread',notes:[message],text:'走廊',storyVersion:1,beat:0});
         await write(first);
         chapter=first;
-      }else if(chapter.notes.length<messages.length){
-        await remember(chapter.step,{notes:[...chapter.notes,messages[chapter.notes.length]]});
       }
       updateScene();paperMark();sound('paper');folded.hidden=false;
       anim(folded,[{transform:'translate(280%,-180%) rotate(65deg)'},{transform:'translate(-7%,5%) rotate(-15deg)'},{transform:'rotate(-8deg)'}],750);
@@ -205,10 +200,12 @@
   }
   function archiveStory(row){
     const pages=[...row.notes];
-    if(row.step!=='unread'&&row.step!=='dream')pages.push('下课后出来。');
-    if(['window','page'].includes(row.step))pages.push(reverseText);
-    if(row.step==='page')pages.push(bookText);
-    paper(pages.join('\n\n'),'收起这一页');
+    if(hallSteps.includes(row.step))pages.push('下课后出来。');
+    if(row.storyVersion && row.beat>0){
+      paper(pages.join('\n\n'),'翻看走廊里的记忆',()=>{
+        letter.close();memories.revisit(row);
+      });
+    }else paper(pages.join('\n\n'),'收起这一页');
   }
   letter.querySelector('.letter-close').onclick=()=>letter.close();
   $('#anonymous-key').onclick=receiveAnonymous;
@@ -221,16 +218,6 @@
     breeze();hall.showModal();
   };
   $('#go-back').onclick=()=>hall.close();
-  $('#notice').onclick=()=>{
-    paper(noticeText,'掀开画纸的一角',async()=>{
-      if(chapter.step==='door')await remember('window');
-      paper(reverseText,'去窗边看看',null,'blue-page');
-    },'blue-page front-page');
-  };
-  $('#sill').onclick=async()=>{
-    if(chapter.step==='window')await remember('page');
-    paper(bookText,'合上画本',null,'book-leaf');
-  };
   scene.addEventListener('gaze',e=>{
     const wasUp=looking;
     looking=e.detail;gazeSequence++;breeze();updateScene();

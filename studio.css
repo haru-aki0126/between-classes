@@ -127,3 +127,43 @@
   .glint::after {animation:glint 2.3s ease-in-out infinite alternate}
   @keyframes glint {from{transform:scale(.55);opacity:.42}}
 }
+
+/* Loose leaves of the drawing book */
+#office {top:32%;left:43%;width:17%;height:18%}
+#hall-hint {position:absolute;right:4%;bottom:4%;color:#544569;font:clamp(14px,2.45cqw,20px) "Kaiti SC",KaiTi,serif;transform:rotate(-2deg);text-shadow:0 1px #fff}
+#story-object {position:absolute;z-index:2;left:14%;top:52%;width:37%;padding:0;border:0;background:none;transform:rotate(-3deg);filter:drop-shadow(2px 4px 3px #4e4a5326);transition:transform .35s}
+#story-object:hover {transform:translateY(-3%) rotate(1deg)}
+#story-object svg {display:block;width:100%}
+#recollection {--ink:#42628c;max-width:98vw;max-height:92svh;width:min(93vw,570px);overflow:auto;overscroll-behavior:contain;
+  background:linear-gradient(90deg,#e7d7b9 0,#fff8e8 4%,#fffaed 76%,#f8f1df 100%);box-shadow:1px 5px #d9cbae,2px 7px #fff7df,0 18px 40px #34373942;border-radius:3px 6px 18px 3px;color:#413f3d;font:clamp(17px,3.9vw,20px)/1.65 "Kaiti SC",STKaiti,KaiTi,"Songti SC",serif}
+#recollection::backdrop {background:#34464a3b}
+#recollection article {margin-left:3%;padding:clamp(17px,4vw,28px) 5%;border-left:1px solid #d9b4a68c}
+#recollection button {background:none;border:0;color:var(--ink);padding:0}
+#recollection .memory-close {position:absolute;right:5px;top:5px;width:44px;height:44px;font:24px sans-serif}
+#recollection small {font-size:.75em;color:var(--ink);letter-spacing:.07em}
+#memory-title {margin:3px 0 15px;font-size:1.25em;line-height:1.35;font-weight:500;outline:none}
+.memory-stage {position:relative;background:#f5edda;transform:rotate(-.8deg);isolation:isolate;box-shadow:1px 3px 6px #56493814}
+.memory-stage::before {content:'';position:absolute;z-index:1;top:-6px;left:40%;width:20%;height:15px;background:#dec99e9c;transform:rotate(-3deg);pointer-events:none}
+#recollection .leaf-art {display:block;position:relative;width:100%;aspect-ratio:520/204;overflow:hidden;cursor:grab;touch-action:none}
+#recollection .leaf-art:disabled {cursor:default;opacity:1}
+.leaf-art span {position:absolute;inset:0;display:block}
+.leaf-art svg {display:block;width:100%}
+.leaf-art .top-sheet {background:#f6e8cd;box-shadow:2px 1px 6px #52442b38;transition:transform .5s cubic-bezier(.2,.6,.18,1)}
+.leaf-art:active:not(:disabled) .top-sheet {transition:none;cursor:grabbing}
+.flipped .top-sheet {transform:translateX(-105%) rotate(-5deg)}
+.memory-lines {white-space:pre-line;line-height:1.75;margin:1em 0 .6em;background:repeating-linear-gradient(transparent 0 calc(1.75em - 1px),#8c9aa32b calc(1.75em - 1px) 1.75em);text-wrap:pretty}
+#recollection footer {display:flex;justify-content:space-between;align-items:center;gap:4px;line-height:1.4;font-size:.9em}
+#recollection .mem-action {border-bottom:1px dashed currentColor;padding:9px 0;min-height:44px;text-align:right}
+#recollection .mem-prev {font-size:.91em;color:#766a59;padding:10px 0;white-space:nowrap}
+#recollection .mem-prev:disabled {visibility:hidden}
+#recollection .mem-action:disabled {color:#776d5b}
+#recollection[data-kind=answer] .memory-stage {padding:17px 8px 9px;text-align:center;transform:none}
+.answer-sheet,.loose-lines {display:grid;gap:6px;grid-template-columns:1fr 1fr}
+.answer-sheet {background:repeating-linear-gradient(0deg,#fffdf4 0 32px,#dde2e1 32px 33px);min-height:85px;grid-template-columns:1fr;padding:6px 12%;box-shadow:0 1px 3px #80693d26}
+#recollection .memory-stage .memo-instruction {display:block;margin:8px 0;font-size:14px;letter-spacing:0}
+#recollection .answer-sheet button,#recollection .loose-lines button {touch-action:none;user-select:none;position:relative;background:#fff1be;color:#584933;box-shadow:0 2px 3px #806e491c;font-size:clamp(14px,3.5vw,18px);line-height:1.4;padding:6px 2px;min-height:35px;cursor:grab}
+#recollection .loose-lines button:nth-child(odd) {background:#fef8d7;rotate:-2deg}
+#recollection .memory-stage button:disabled {cursor:default}
+#recollection .memory-stage button:active {z-index:3}
+#recollection .memory-stage.flipped .loose-lines {display:none}
+@media(prefers-reduced-motion:reduce){.leaf-art .top-sheet,#story-object {transition:none}}
