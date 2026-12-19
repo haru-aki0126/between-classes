@@ -41,7 +41,7 @@ dialog::backdrop { background: #39413b66 }
 #task-form:has(input:placeholder-shown) button { visibility:hidden }
 #save-error { font-size:13px }
 </style>
-<link rel="stylesheet" href="studio.css?v=hallway6">
+<link rel="stylesheet" href="studio.css?v=opening7">
 <link rel="stylesheet" href="folds.css?v=board-notes-1">
 <style>
 #hand-paper {display:block;width:100%;aspect-ratio:900/280;touch-action:none;cursor:grab;background:#eee7d6;border-radius:2px}
@@ -65,10 +65,6 @@ dialog::backdrop { background: #39413b66 }
     </div>
     <button id="incoming-note" aria-label="展开匿名纸条" hidden></button>
     <button id="door-arrow" hidden aria-label="出门去走廊"><span>→</span> 出门</button>
-    <div id="chalk-story" hidden>
-      <canvas width="420" height="200" aria-label="黑板上阿禾画的小猫"></canvas>
-      <div id="chalk-choice"><button data-cat="keep">添上胡子</button><button data-cat="erase">擦掉它</button></div>
-    </div>
     <div class="pan" id="pan">
       <img width="1024" height="1536" style="height:auto" src="classroom-pan.jpg" alt="左手边书立里挤着课本，试卷搭在画本上，右边的书堆上放着合起的绿色笔袋。桌沿下是敞开的桌肚。">
       <div class="window-air" aria-hidden="true"><i></i><i></i><i></i></div><div class="curtain-tip" aria-hidden="true"></div>
@@ -96,10 +92,9 @@ dialog::backdrop { background: #39413b66 }
   <button id="sill" class="clue" aria-label="翻看窗台的画本"></button>
   <button id="go-back">← 回教室</button>
 </dialog>
-<dialog id="classmate" aria-label="阿禾的纸条">
+<dialog id="classmate" aria-label="纸上的字">
   <button class="letter-close" aria-label="收起纸条">×</button>
-  <canvas width="420" height="200" aria-hidden="true"></canvas>
-  <p></p><div class="signature">—— 阿禾</div>
+  <p></p>
   <button class="letter-action"></button>
 </dialog>
 <dialog id="pouch" aria-label="打开的笔袋">
@@ -290,6 +285,6 @@ drawList();
 <script src="pencil-sound.js?v=1"></script>
 <script src="studio.js?v=nap-1"></script>
 <script src="hand-paper.js?v=soft-pinch-1"></script>
-<script src="folds.js?v=hallway6"></script>
-<script src="nap.js?v=hallway6"></script></body>
+<script src="folds.js?v=opening7"></script>
+<script src="nap.js?v=opening7"></script></body>
 </html>

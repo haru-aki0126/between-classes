@@ -27,10 +27,10 @@
     return new Promise((resolve,reject)=>{tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error);});
   }
   const copy = data => structuredClone(data);
-  const labels={corridor:'匿名纸条',classmate:'阿禾的纸条',arrival:'飞来的纸飞机',reply:'迟来的回信',ball:'滚来的纸团',keep:'夹进课本',send:'飞向了窗外',wall:'贴上黑板',throw:'飞向后排',sketch:'草稿本',note:'写下便签',paste:'贴进草稿本',sketchFold:'从草稿本折起'};
+  const labels={corridor:'匿名纸条',arrival:'飞来的纸飞机',reply:'迟来的回信',ball:'滚来的纸团',keep:'夹进课本',send:'飞向了窗外',wall:'贴上黑板',throw:'飞向后排',sketch:'草稿本',note:'写下便签',paste:'贴进草稿本',sketchFold:'从草稿本折起'};
   let current=null,visitorRow=null,expiry=0,flight=null,looking=false,gazeSequence=0,archiveDay=dateKey();
   function paperMark(){ $('.fold-corner').classList.add('has-folds'); }
-  entries().then(rows=>{if(rows.some(r=>r.data||r.type==='classmate'||r.type==='corridor'))paperMark();});
+  entries().then(rows=>{if(rows.some(r=>r.data||r.type==='corridor'))paperMark();});
   function sound(kind) {
     try {
       const Audio=window.AudioContext||window.webkitAudioContext;
@@ -125,63 +125,34 @@
     const row=await claim(force);
     if(row){paperMark();if(seq===gazeSequence && !looking)land(row);}
   }
-  // A classmate's letters are read-only. The player's own strips keep their editor.
-  const letter=$('#classmate'), chalk=$('#chalk-story');
-  const previousLetters={
-    invitation:'下课见。\n你走以后，有人把黑板上那句「画得真丑」擦掉了。\n现在那儿多了一只猫。你看，右边是不是少了三根胡子？',
-    truth:'是我擦的。\n这几天，他们一看你拿起笔就喊「大画家」，昨天我也跟着笑了。我怕他们转过来笑我。对不起。\n以前咱俩上课偷偷传画，右边的胡子总是留给你画的。',
-    keep:'我认得这三根胡子。以前我们传着画的时候，你总把最后一根画得特别长。\n明天他们再说，我会叫他们停下。你愿意的话，我们再一起画一页。',
-    erase:'我把粉笔放回去了。今天就让黑板空着吧。\n明天他们再说，我会叫他们停下。那天我跟着笑，是我做错了。你不用急着回我。'
-  };
-  function drawCat(canvas,whiskers,ink){
-    const pen=canvas.getContext('2d');
-    pen.clearRect(0,0,420,200);
-    pen.lineCap=pen.lineJoin='round';
-    pen.strokeStyle=ink;pen.lineWidth=5;
-    const lines=['M106 111 Q103 90 122 70 L132 22 L172 49 Q205 39 241 48 L286 22 L292 73 Q322 116 292 145 Q261 177 205 174 Q133 174 111 137 Q106 126 106 111',
-      'M149 104 Q159 91 169 103 M233 102 Q244 90 255 101 M191 117 L209 117 L200 124 Z M200 124 Q187 140 177 128 M200 124 Q213 139 222 128',
-      'M137 114 L73 104 M137 125 L62 129 M143 136 L79 156'];
-    if(whiskers)lines.push('M267 111 L328 97 M266 124 L340 125 M262 135 Q320 151 384 168');
-    for(const line of lines)pen.stroke(new Path2D(line));
-  }
-  function oldLetter(row){
-    const pages=[previousLetters.invitation];
-    if(['choose','return','reply','finished'].includes(row.step))pages.push(previousLetters.truth);
-    if(row.choice)pages.push(previousLetters[row.choice]);
-    paper(pages.join('\n\n'),'合上纸条',null,{cat:row.choice});
-  }
+  const letter=$('#classmate');
   const hall=$('#hallway'), folded=$('#incoming-note'), exit=$('#door-arrow');
   const messages=[
     '大画家，今天怎么把本子藏起来了？\n大家还等着看呢。',
     '你不会真以为他们在夸你吧？',
     '就开个玩笑。\n至于一进教室就不说话吗？'
   ];
-  const noticeText='这张画是从我的画本里撕下来的。画里的走廊和这里一模一样。\n只是画里的窗台上，少了一本画册。';
-  const reverseText='纸背上挤着几种笔迹。\n「大画家」　「传到后排看看」\n最下面一行是熟悉的蓝墨水。\n「别传了。我放回窗台了。」';
-  const bookText='封底有一行字，被橡皮擦得很淡。\n「我以为他们只是开玩笑。」';
-  const confession='他们每次叫你“大画家”，我都看见你把本子合上。\n昨天，我还是把它传给了后排。我怕他们转过来笑我。\n对不起。以后我会开口叫他们停下。\n黑板上那幅画，和以前一样，给你留了最后三笔。';
-  const ending={
-    keep:'你添上第三根胡子。和以前一样，这一根特别长。\n阿禾把粉笔留在了你们两张课桌之间。',
-    erase:'你把黑板擦干净。\n阿禾收起粉笔，把画本还给你。她没催你回答。'
-  };
+  const noticeText='公告栏上钉着一张画。画里的走廊和这里一模一样。\n只是画里的窗台上，少了一本画册。';
+  const reverseText='纸背上有两种笔迹。\n「传到后排看看。」\n另一行被擦得很淡，只认得出一个「别」字。';
+  const bookText='这是我的画本。\n昨天放学时，我明明把它塞进了桌肚。';
   const hallSteps=['door','window','page'];
   let chapter, busy=false;
   const storyReady=entries().then(rows=>{
     chapter=rows.filter(row=>row.type==='corridor').at(-1);
+    // Resume a previous build at its last shared scene, keeping the saved record intact.
+    if(chapter?.step==='finished')chapter=null;
+    if(chapter?.step==='choose')chapter={...chapter,step:'page'};
     updateScene();
   });
   function updateScene(){
     const step=chapter?.step;
     const canLeave=hallSteps.includes(step);
-    scene.classList.toggle('overcast',!!step && step!=='finished');
-    scene.classList.toggle('thawing',step==='choose');
+    scene.classList.toggle('overcast',!!step);
     scene.dataset.story=step||'';
     exit.hidden=!looking||!canLeave;
-    chalk.hidden=!looking||step!=='choose';
     $('#notice').classList.toggle('glint',step==='door');
-    $('#sill').classList.toggle('glint',step==='window'||step==='page');
-    if(step==='choose')drawCat(chalk.querySelector('canvas'),false,'#fffce6');
-    const hints={unread:'展开纸条',dream:'Z  趴一会儿',choose:'↑  黑板上…'};
+    $('#sill').classList.toggle('glint',step==='window');
+    const hints={unread:'展开纸条',dream:'Z  趴一会儿'};
     $('#pencil-hint').textContent=canLeave?'↑  抬头看看':hints[step]||'';
     if(step==='unread'&&!looking && !hall.open)folded.hidden=false;
     else if(looking||step!=='unread')folded.hidden=true;
@@ -199,13 +170,11 @@
     busy=true;
     try{
       await storyReady;
-      if(!folded.hidden){openAnonymous();return}
-      if(!chapter||chapter.step==='finished'){
+      if(!folded.hidden){await openAnonymous();return}
+      if(!chapter){
         const first=stamp('corridor',{step:'unread',notes:[messages[0]],text:'走廊'});
         await write(first);
         chapter=first;
-      }else if(chapter.step==='choose'){
-        setGaze(true);return;
       }else if(chapter.notes.length<messages.length){
         await remember(chapter.step,{notes:[...chapter.notes,messages[chapter.notes.length]]});
       }
@@ -213,14 +182,9 @@
       anim(folded,[{transform:'translate(280%,-180%) rotate(65deg)'},{transform:'translate(-7%,5%) rotate(-15deg)'},{transform:'rotate(-8deg)'}],750);
     }finally{busy=false}
   }
-  function paper(text,label,action,{signature=false,cat=false,style=''}={}){
+  function paper(text,label,action,style=''){
     letter.className=style;
     letter.querySelector('p').textContent=text;
-    letter.querySelector('.signature').hidden=!signature;
-    const sketch=letter.querySelector('canvas');
-    sketch.hidden=!cat;
-    if(cat)drawCat(sketch,cat==='keep','#516e73');
-    letter.setAttribute('aria-label',signature?'阿禾的留言':'纸上的字');
     const next=letter.querySelector('.letter-action');
     next.textContent=label;
     next.onclick=async()=>{
@@ -234,18 +198,17 @@
     letter.scrollTop=0;
   }
   async function openAnonymous(){
-    if(!chapter||letter.open)return;
-    if(chapter.step==='unread')await remember('dream');
+    if(!chapter||letter.open||folded.hidden)return;
     folded.hidden=true;
-    paper(chapter.notes.at(-1),'折起来',null,{style:'unsigned'});
+    if(chapter.step==='unread')await remember('dream');
+    paper(chapter.notes.at(-1),'折起来',null,'unsigned');
   }
   function archiveStory(row){
     const pages=[...row.notes];
     if(row.step!=='unread'&&row.step!=='dream')pages.push('下课后出来。');
-    if(['window','page','choose','finished'].includes(row.step))pages.push(reverseText);
-    if(['choose','finished'].includes(row.step))pages.push(confession+'\n—— 阿禾');
-    if(row.choice)pages.push(ending[row.choice]);
-    paper(pages.join('\n\n'),'收起这一页',null,{cat:row.choice==='keep'?'keep':false});
+    if(['window','page'].includes(row.step))pages.push(reverseText);
+    if(row.step==='page')pages.push(bookText);
+    paper(pages.join('\n\n'),'收起这一页');
   }
   letter.querySelector('.letter-close').onclick=()=>letter.close();
   $('#anonymous-key').onclick=receiveAnonymous;
@@ -261,43 +224,18 @@
   $('#notice').onclick=()=>{
     paper(noticeText,'掀开画纸的一角',async()=>{
       if(chapter.step==='door')await remember('window');
-      paper(reverseText,'去窗边看看',null,{style:'blue-page'});
-    },{style:'blue-page front-page'});
+      paper(reverseText,'去窗边看看',null,'blue-page');
+    },'blue-page front-page');
   };
-  $('#sill').onclick=()=>{
-    if(chapter.step==='door'){
-      paper('这是我的画本。\n封面沾着一小片蓝纸，和公告栏上那张画的颜色一样。','看看公告栏');
-      return;
-    }
-    paper(bookText,'翻到下一页',async()=>{
-      await remember('page');
-      paper(confession,'带画本回教室',async()=>{
-        await remember('choose');
-        letter.close();hall.close();setBoardClose(false);
-      },{signature:true,style:'book-leaf'});
-    },{style:'book-leaf'});
+  $('#sill').onclick=async()=>{
+    if(chapter.step==='window')await remember('page');
+    paper(bookText,'合上画本',null,'book-leaf');
   };
-  for(const button of chalk.querySelectorAll('[data-cat]')){
-    button.onclick=async()=>{
-      if(chapter?.step!=='choose'||busy)return;
-      busy=true;
-      try{
-        const choice=button.dataset.cat;
-        sound('paper');
-        if(choice==='keep')drawCat(chalk.querySelector('canvas'),true,'#fffce6');
-        else chalk.classList.add('erased');
-        await new Promise(done=>setTimeout(done,reduced.matches?0:980));
-        await remember('finished',{choice,text:choice==='keep'?'走廊 · 三根胡子':'走廊 · 留白'});
-        chalk.classList.remove('erased');
-        paper(ending[choice],'回座位',()=>{letter.close();setGaze(false)},{cat:choice==='keep'?'keep':false});
-      }finally{busy=false}
-    };
-  }
   scene.addEventListener('gaze',e=>{
     const wasUp=looking;
     looking=e.detail;gazeSequence++;breeze();updateScene();
     if(looking)hideVisitor();
-    else if(wasUp && (!chapter||chapter.step==='finished'))receive(false);
+    else if(wasUp && (!chapter||chapter.step==='page'))receive(false);
   });
   let callingPaper=false;
   async function callPaper(debug=false){
@@ -321,7 +259,7 @@
   visitor.onclick=()=>{const row=visitorRow;if(!row)return;hideVisitor();openStrip(row);};
   for(const d of [ribbon,book,wall])d.querySelector('.paper-close').onclick=()=>d.close();
   function clockText(at){return new Date(at).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});}
-  function titleOf(r){if(r.type==='classmate' && ['invitation','truth'].includes(r.step))return '没署名的纸条';return (labels[r.type]||'折痕')+(r.page?' · 第 '+r.page+' 页':'');}
+  function titleOf(r){if(r.type==='corridor')return '匿名纸条 · 走廊';return (labels[r.type]||'折痕')+(r.page?' · 第 '+r.page+' 页':'');}
 
   // Small cut-paper shapes are drawn by the same renderer in the editor, sketchbook and archive.
   const scraps=['开心','闷闷的','平静','心乱','格纹','波纹','细点','斜线','下课','小雨','考试','一起画','揉烂'];
@@ -563,7 +501,7 @@
     $(selector).onclick=()=>useStrip(action);
   }
   async function openArchive(day=dateKey()){
-    archiveDay=day;const rows=await entries();if(archiveDay!==day)return;
+    archiveDay=day;const rows=(await entries()).filter(row=>row.type!=='classmate');if(archiveDay!==day)return;
     const records=rows.filter(r=>r.day===day),days=[...new Set([...rows.map(r=>r.day),dateKey(),day])].sort();
     $('#fold-date').textContent=day;$('#fold-date').dateTime=day;
     const n=days.indexOf(day);$('#prev-day').disabled=n===0;$('#next-day').disabled=n===days.length-1;
@@ -574,13 +512,12 @@
     const list=$('#timeline');list.replaceChildren();
     if(!records.length)list.textContent='这一天的书页还是平的。';
     for(const r of records){
-      const selectable=r.data || r.type==='sketch' || r.type==='classmate' || r.type==='corridor';
+      const selectable=r.data || r.type==='sketch' || r.type==='corridor';
       const el=document.createElement(selectable?'button':'div');el.className='entry';
       const time=document.createElement('time');time.textContent=clockText(r.at);el.append(time);
       if(r.data)el.append(thumb(r.data));
-      const label=document.createElement('span');label.textContent=titleOf(r)+(r.text?' · '+r.text:'');el.append(label);list.append(el);
-      if(r.type==='classmate')el.onclick=()=>oldLetter(r);
-      else if(r.type==='corridor')el.onclick=()=>archiveStory(r);
+      const label=document.createElement('span');label.textContent=titleOf(r)+(r.text && r.type!=='corridor'?' · '+r.text:'');el.append(label);list.append(el);
+      if(r.type==='corridor')el.onclick=()=>archiveStory(r);
       else if(r.data)el.onclick=()=>openStrip(r);
       else if(r.type==='sketch')el.onclick=()=>{book.close();window.deskSketch.openPage(r.page);};
     }
