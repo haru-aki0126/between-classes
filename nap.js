@@ -101,10 +101,10 @@
     scissors(cursor||{x:564,y:509});
   }
   const bx=87,by=224,bw=726,bh=424;
-  const sayings=['风把值日表吹翻了','今天的云像一只羊','粉笔盒里还有一颗糖','窗台的小草发芽了','铃响前，再趴一会儿','这朵云，借你画一半','有人在课本背面画海','别忘了给猫画胡子'];
-  let lastSaying='', chalkInvitation=false;
+  const sayings=['风把值日表吹翻了','今天的云像一只羊','粉笔盒里还有一颗糖','窗台的小草发芽了','铃响前，再趴一会儿','这朵云，借你画一半','有人在课本背面画海','风把铃声吹远了'];
+  let lastSaying='', storyDream=false, strokes=0;
   function freshBoard(){
-    chalkInvitation=false;
+    strokes=0;
     const choices=sayings.filter(line=>line!==lastSaying);
     lastSaying=choices[Math.floor(Math.random()*choices.length)];
     veil=document.createElement('canvas');veil.width=bw;veil.height=bh;
@@ -133,10 +133,25 @@
     if(boardWords)r.fillText(boardWords.slice(0,14),52,268,340);
     r.globalCompositeOperation='destination-in';r.drawImage(memoryMask,0,0);r.globalCompositeOperation='source-over';c.drawImage(reveal,bx,by);
     c.drawImage(veil,bx,by);c.drawImage(wipes,bx,by);
-    if(chalkInvitation){
-      c.fillStyle='#f9eab9';c.font='28px "Kaiti SC",KaiTi,serif';
-      c.fillText('下课见',bx+485,by+362);
-      path('M569 595 q54 4 96 -2',null,'#decd99',2);
+    if(storyDream){
+      c.save();
+      c.fillStyle='#b9d7d4bd';
+      c.fillRect(0,0,900,900);
+      path('M0 635 L900 718 V811 L0 724Z','#9286c176');
+      c.fillStyle='#577974';
+      c.fillRect(bx,by,bw,bh);
+      c.globalAlpha=.25;
+      c.drawImage(veil,bx,by);
+      c.globalAlpha=1;
+      c.textAlign='center';
+      c.font='52px "Kaiti SC",KaiTi,serif';
+      c.fillStyle='#fff7ce';
+      c.fillText('下 课 后 出 来 。',450,447);
+      c.font='27px "Kaiti SC",KaiTi,serif';
+      const echoes=[[260,320],[615,543],[585,282],[258,581],[654,358]];
+      c.fillStyle='#d8f1e693';
+      for(const [x,y] of echoes.slice(0,Math.floor(strokes/18)))c.fillText('下课后出来。',x,y);
+      c.restore();
     }
     path('M68 655 L830 655 L843 669 L59 669Z','#c8b38e','#a39076');
     path('M654 655 l35 -2 M700 655 l22 1',null,'#f2e7cc',5);
@@ -167,10 +182,7 @@
       moved=true;
     }
     pointer.remainder=(pointer.remainder+dist)%step;
-    if(moved&&!chalkInvitation){
-      chalkInvitation=true;
-      cue.textContent='点「下课见」，醒来收一张纸条';
-    }
+    if(storyDream && moved)strokes+=dist/8;
     if(moved)toolSound('rub',Math.min(1,dist/Math.max(8,elapsed)));
     return moved;
   }
@@ -322,10 +334,6 @@
     if(!active||pointer||!nap.classList.contains('dream-visible'))return;
     const p=point(e),now=performance.now();
     if(kind==='sheep'&&dailyKind!=='sheep'&&scraps.some(s=>(reduced.matches||now-s.born>730)&&Math.abs(s.x-p.x)<44&&Math.abs(s.y-p.y)<27)){enterMotif();return}
-    if(kind==='board'&&chalkInvitation&&p.x>547&&p.x<699&&p.y>537&&p.y<621){
-      wake().then(()=>desk.dispatchEvent(new Event('after-bell')));
-      return;
-    }
     if(kind==='board'&&(p.x<bx-8||p.x>bx+bw+8||p.y<by-8||p.y>by+bh+25))return;
     const action=kind==='paper'?planeDown(p):null;
     if(kind==='paper'&&!action)return;
@@ -375,16 +383,26 @@
     if(active||exiting||document.querySelector('dialog[open]')||desk.classList.contains('board-view'))return;
     active=true;const session=++token;dailyKind=kinds.includes(forced)?forced:daily();
     focusBefore=document.activeElement;previousVolume=music.volume;softenMusic(previousVolume*.23);
-    prepare();makePlate({});desk.classList.add('dozing');desk.querySelector('.pan').inert=true;
+    storyDream=desk.dataset.story==='dream';
+    prepare();
+    nap.classList.toggle('compelled',storyDream);
+    if(storyDream){
+      kind='board';
+      stage='motif';
+      nap.dataset.toy=kind;
+      cue.textContent='试着擦掉它';
+    }
+    makePlate({});desk.classList.add('dozing');desk.querySelector('.pan').inert=true;
     for(const el of desk.children)if(el!==nap)el.inert=true;
     nap.hidden=false;nap.focus({preventScroll:true});startSound();
     source().then(data=>{if(active&&session===token){makePlate(data);boardWords=data.words;if(nap.classList.contains('dream-visible'))render(performance.now())}}).catch(()=>{});
     await wait(reduced.matches?0:580);if(!active||session!==token)return;
     nap.classList.add('dream-visible');render(performance.now());
-    timer=setTimeout(()=>wake(true),Math.max(3,settings.duration||60)*1000);
+    timer=setTimeout(()=>wake(true),1000*(storyDream?Math.min(12,Math.max(3,settings.duration)):Math.max(3,settings.duration||60)));
   }
   async function wake(ringing=false){
     if(!active)return;
+    const sawMessage=storyDream && nap.classList.contains('dream-visible');
     active=false;exiting=true;token++;clearTimeout(timer);cancelAnimationFrame(frame);releaseTool();
     stopSound();if(ringing)bell();softenMusic(previousVolume);
     let save;
@@ -401,6 +419,7 @@
     try{await Promise.all([wait(reduced.matches?0:1120),save])}finally{
       nap.hidden=true;for(const el of desk.children)if(el!==nap)el.inert=false;
       focusBefore?.focus({preventScroll:true});exiting=false;
+      if(sawMessage)desk.dispatchEvent(new Event('hall-dream-ended'));
     }
   }
   document.addEventListener('keydown',e=>{
@@ -410,6 +429,7 @@
     if(!active&&!exiting&&!desk.classList.contains('board-view')){e.preventDefault();sleep()}
   });
   $('#nap-shortcut').onclick=()=>sleep();
+  $('.wake-cue').onclick=()=>wake();
   if(params.has('debug')){
     const p=$('#dream-debug');p.hidden=false;
     p.querySelector('select').onchange=e=>p.dataset.kind=e.target.value;

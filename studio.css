@@ -79,10 +79,20 @@
 .desk-keys {position:absolute;top:40.8%;left:26.6%;transform:rotate(2deg);font-size:clamp(11px,2.35cqw,21px);color:#62564b}
 .desk-keys button {display:block;text-align:left;line-height:1.6;white-space:nowrap}
 .desk-keys button+button {margin-left:-1.8cqw}
-.desk-keys b {display:inline-block;color:#536c71;font:italic bold 1.04em Georgia,serif;border:1px solid #62747799;border-radius:25% 16% 24% 18%;width:1.27em;text-align:center;transform:rotate(-7deg)}
-#after-bell {position:absolute;left:59%;top:43.25%;width:20%;transform:rotate(-4deg);color:#495f69;line-height:1.4}
-#after-bell span {display:inline-block;font-size:clamp(15px,3.35cqw,30px);letter-spacing:.13em;padding:0 .12em;border-bottom:2px solid #b47d64;border-radius:0 0 42% 15%}
-#after-bell small {display:block;font-size:clamp(11px,1.95cqw,17px);color:#765441;margin-top:.22em}
+.desk-keys b,#anonymous-key b {display:inline-block;color:#536c71;font:italic bold 1.04em Georgia,serif;border:1px solid #62747799;border-radius:25% 16% 24% 18%;width:1.27em;text-align:center;transform:rotate(-7deg)}
+.desk-pencils button:hover,#classmate button:hover {color:#9a533c}
+#classmate {
+  font-family:"Kaiti SC",STKaiti,KaiTi,"Songti SC",serif;
+}
+.desk-pencils {position:absolute;inset:0;z-index:1;pointer-events:none}
+.desk-pencils button, #chalk-story button, #classmate button {
+  border:0;background:none;padding:0;pointer-events:auto;
+}
+.board-view .desk-pencils,.dozing .desk-pencils,.board-close #chalk-story {display:none}
+.desk-keys {position:absolute;top:40.8%;left:26.6%;transform:rotate(2deg);font-size:clamp(11px,2.35cqw,21px);color:#62564b}
+.desk-keys button {display:block;text-align:left;line-height:1.6;white-space:nowrap}
+.desk-keys button+button {margin-left:-1.8cqw}
+.desk-keys b,#anonymous-key b {display:inline-block;color:#536c71;font:italic bold 1.04em Georgia,serif;border:1px solid #62747799;border-radius:25% 16% 24% 18%;width:1.27em;text-align:center;transform:rotate(-7deg)}
 .desk-pencils button:hover,#classmate button:hover {color:#9a533c}
 #visitor.from-friend {filter:drop-shadow(1px 4px 3px #715c4e70)}
 #visitor.from-friend::before {background:conic-gradient(from 45deg,#a8bbbe,#f5f3de 20%,#bdcdd0 21% 38%,#faf7e7 39% 63%,#b4c5cc 64% 79%,#eff3e5 80%)}
@@ -98,6 +108,46 @@
 #chalk-story.erased canvas {opacity:.09;filter:blur(4px)}
 #chalk-story button {font-size:clamp(12px,2.4cqw,21px);text-shadow:inherit;border-bottom:1px dashed #fff6c9;margin:0 2%;line-height:1.6}
 #chalk-story button:hover {color:#ffea98}
-@media(max-width:500px){.desk-keys{left:25%}#after-bell{left:58%;width:23%}#chalk-story{left:35%;width:43%}}
+@media(max-width:500px){.desk-keys{left:25%}#anonymous-key{left:58%}#chalk-story{left:35%;width:43%}}
 
-#chalk-story.unread canvas {pointer-events:auto;cursor:pointer}
+
+#anonymous-key,#pencil-hint {position:absolute;left:59%;top:43%;transform:rotate(-3deg);font-size:clamp(11px,2.35cqw,21px);color:#62564b}
+#pencil-hint {top:47%;font-size:clamp(11px,2cqw,18px)}
+#incoming-note {position:absolute;z-index:3;top:55%;left:35%;width:15%;height:8%;transform:rotate(-8deg);background:linear-gradient(154deg,#d5d9cf 48%,#99a4ad 49%,#e0ddcc 51%);border:1px solid #727c80;box-shadow:2px 4px 5px #413b4e55}
+#incoming-note::after {content:'';position:absolute;width:22%;height:5%;background:#923b37;right:11%;bottom:22%;transform:rotate(4deg)}
+#classmate canvas[hidden] {display:none}
+#classmate.unsigned {background:linear-gradient(176deg,#d6dbdb 49%,#b4bfc4 50%,#e1e2d8 51%);color:#272943;transform:rotate(-2deg);padding-block:48px 23px}
+#classmate.unsigned p {font-size:clamp(20px,4vw,25px);line-height:1.8}
+#classmate.unsigned::backdrop {background:#77739a40}
+#classmate.blue-page {background:#cedde1;transform:rotate(1deg)}
+#classmate.front-page {border-bottom-right-radius:44px}
+#classmate.book-leaf {border-left:9px solid #9b7557}
+.scene .pan::after {content:'';position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity 1.4s ease;background:linear-gradient(116deg,#f3f6b763 0%,#9ce4da52 43%,#9985d557 77%,#a491de77)}
+.scene.overcast .pan::after {opacity:1}
+.scene.overcast.thawing .pan::after {opacity:.28}
+.scene .pan img {transition:filter 1.4s ease}
+.scene.overcast:not(.thawing) .pan img {filter:grayscale(.56) hue-rotate(112deg) contrast(.98) brightness(1.04)}
+.overcast .desk-pencils button,.overcast .desk-pencils b,.overcast #pencil-hint {color:#40395c;border-color:currentColor}
+#door-arrow,#go-back {position:absolute;z-index:4;font:clamp(15px,2.7cqw,24px) "Kaiti SC",KaiTi,serif;border:0;color:#433655;background:#f9fae9db;border-radius:45%;box-shadow:0 2px 6px #46435424;padding:10px}
+#door-arrow {right:3%;top:40%;display:flex;flex-direction:column;align-items:center}
+#door-arrow[hidden]{display:none}
+#door-arrow span {font:1.85em/1 system-ui;transition:transform .25s}
+#door-arrow:hover span {transform:translateX(7px)}
+#hallway {width:min(calc(100vw - 24px),calc(100svh - 24px),860px);max-width:100vw;max-height:100svh;aspect-ratio:1;background:#172034;container-type:inline-size}
+#hallway::backdrop {background:#76739862}
+#hallway img {width:100%;height:100%;object-fit:cover;filter:saturate(1.6) contrast(1.04)}
+#go-back {bottom:3%;left:3%}
+.clue {position:absolute;cursor:zoom-in;border:none;background:transparent}
+.clue::after {content:'';position:absolute;inset:50% auto auto 50%;width:10px;height:10px;border:1px solid #fffbe3;border-radius:50%;background:#fff7d6;opacity:0;box-shadow:0 0 0 6px #fcf8ce51,0 1px 8px #131b36}
+.clue:hover::after,.clue.glint::after {opacity:1}
+#notice {left:2%;top:21%;width:15%;height:23%}
+#sill {right:6%;top:51%;width:18%;height:11%}
+#nap.compelled {background:#dedbee}
+#nap.compelled .wake-cue,#nap.compelled #dream-cue {color:#524b6b}
+#nap .wake-cue {cursor:pointer;pointer-events:auto;padding:7px}
+@media(prefers-reduced-motion:no-preference){
+  #hallway[open] img {animation:step-out .8s ease-out}
+  @keyframes step-out {from{opacity:.15;transform:scale(1.09)}}
+  .glint::after {animation:glint 2.3s ease-in-out infinite alternate}
+  @keyframes glint {from{transform:scale(.55);opacity:.42}}
+}
