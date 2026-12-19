@@ -66,3 +66,38 @@
 @media(prefers-reduced-motion:reduce){.scene .pan,#nap{transition-duration:.01s}.scene.dozing .pan{transform:translateY(-33.333333%)}}
 
 #dream-cue {position:absolute;left:5%;bottom:8%;max-width:80%;font:clamp(12px,1.8vw,15px)/1.55 "Songti SC",serif;color:#685f51;pointer-events:none}
+
+/* Pencil marks on the two open pages. */
+.desk-pencils, #chalk-story, #classmate {
+  font-family:"Kaiti SC",STKaiti,KaiTi,"Songti SC",serif;
+}
+.desk-pencils {position:absolute;inset:0;z-index:1;pointer-events:none}
+.desk-pencils button, #chalk-story button, #classmate button {
+  border:0;background:none;padding:0;pointer-events:auto;
+}
+.board-view .desk-pencils,.dozing .desk-pencils,.board-close #chalk-story {display:none}
+.desk-keys {position:absolute;top:40.8%;left:26.6%;transform:rotate(2deg);font-size:clamp(11px,2.35cqw,21px);color:#62564b}
+.desk-keys button {display:block;text-align:left;line-height:1.6;white-space:nowrap}
+.desk-keys button+button {margin-left:-1.8cqw}
+.desk-keys b {display:inline-block;color:#536c71;font:italic bold 1.04em Georgia,serif;border:1px solid #62747799;border-radius:25% 16% 24% 18%;width:1.27em;text-align:center;transform:rotate(-7deg)}
+#after-bell {position:absolute;left:59%;top:43.25%;width:20%;transform:rotate(-4deg);color:#495f69;line-height:1.4}
+#after-bell span {display:inline-block;font-size:clamp(15px,3.35cqw,30px);letter-spacing:.13em;padding:0 .12em;border-bottom:2px solid #b47d64;border-radius:0 0 42% 15%}
+#after-bell small {display:block;font-size:clamp(11px,1.95cqw,17px);color:#765441;margin-top:.22em}
+.desk-pencils button:hover,#classmate button:hover {color:#9a533c}
+#visitor.from-friend {filter:drop-shadow(1px 4px 3px #715c4e70)}
+#visitor.from-friend::before {background:conic-gradient(from 45deg,#a8bbbe,#f5f3de 20%,#bdcdd0 21% 38%,#faf7e7 39% 63%,#b4c5cc 64% 79%,#eff3e5 80%)}
+#classmate {width:min(86vw,450px);max-height:88svh;overflow:auto;color:#405465;border-radius:1px 5px 1px 2px;padding:26px 0 24px;padding-inline:clamp(24px,6vw,42px);background:linear-gradient(92deg,transparent 49%,#ab916c15 50%,#fffefa66 50.5%,transparent 53%),repeating-linear-gradient(0deg,#faf2dd 0 31px,#dddccb 31px 32px);box-shadow:0 9px 24px #4f442934}
+#classmate::backdrop {background:#63564663}
+#classmate canvas {display:block;width:105px;margin:0 auto 12px;transform:rotate(-6deg)}
+#classmate p,.signature {white-space:pre-line;font-size:clamp(17px,3.5vw,21px);line-height:32px;margin:0}
+.signature{text-align:right}
+#classmate .letter-close {position:absolute;right:9px;top:6px;font:22px/36px sans-serif;width:36px;color:#7d7869}
+#classmate .letter-action {display:block;margin:23px auto 0;color:#93533e;font-size:17px;border-bottom:1px dashed #a8765b;padding:4px 8px}
+#chalk-story {position:absolute;top:9%;left:38%;width:38%;z-index:3;text-align:center;color:#fffce6;pointer-events:none;text-shadow:0 1px 2px #4c594c}
+#chalk-story canvas {width:58%;margin:auto;display:block;transition:opacity .8s,filter .8s}
+#chalk-story.erased canvas {opacity:.09;filter:blur(4px)}
+#chalk-story button {font-size:clamp(12px,2.4cqw,21px);text-shadow:inherit;border-bottom:1px dashed #fff6c9;margin:0 2%;line-height:1.6}
+#chalk-story button:hover {color:#ffea98}
+@media(max-width:500px){.desk-keys{left:25%}#after-bell{left:58%;width:23%}#chalk-story{left:35%;width:43%}}
+
+#chalk-story.unread canvas {pointer-events:auto;cursor:pointer}

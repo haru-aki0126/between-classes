@@ -41,7 +41,7 @@ dialog::backdrop { background: #39413b66 }
 #task-form:has(input:placeholder-shown) button { visibility:hidden }
 #save-error { font-size:13px }
 </style>
-<link rel="stylesheet" href="studio.css?v=chalk-wool3">
+<link rel="stylesheet" href="studio.css?v=cat5">
 <link rel="stylesheet" href="folds.css?v=board-notes-1">
 <style>
 #hand-paper {display:block;width:100%;aspect-ratio:900/280;touch-action:none;cursor:grab;background:#eee7d6;border-radius:2px}
@@ -56,6 +56,18 @@ dialog::backdrop { background: #39413b66 }
 <body>
 <main>
   <section class="scene" aria-label="课桌视角">
+    <!-- desk-story -->
+    <div class="desk-pencils">
+      <div class="desk-keys"><button id="paper-shortcut" aria-keyshortcuts="P"><b>P</b> 扔纸条</button>
+        <button id="nap-shortcut" aria-keyshortcuts="Z"><b>Z</b> 睡觉</button></div>
+      <button id="after-bell"><span>下课见</span><small>收一张纸条</small></button>
+    </div>
+    <div id="chalk-story" hidden>
+      <canvas width="420" height="200" aria-label="黑板上阿禾画的小猫"></canvas>
+      <button id="read-chalk">读猫旁的字迹</button>
+      <div id="chalk-choice"><button data-cat="keep">添上胡子</button><button data-cat="erase">擦掉它</button></div>
+      <button id="back-for-letter" hidden>回座位收信 ↓</button>
+    </div>
     <div class="pan" id="pan">
       <img width="1024" height="1536" style="height:auto" src="classroom-pan.jpg" alt="左手边书立里挤着课本，试卷搭在画本上，右边的书堆上放着合起的绿色笔袋。桌沿下是敞开的桌肚。">
       <div class="window-air" aria-hidden="true"><i></i><i></i><i></i></div><div class="curtain-tip" aria-hidden="true"></div>
@@ -76,6 +88,13 @@ dialog::backdrop { background: #39413b66 }
     </div>
   </section>
 </main>
+<!-- paper-story -->
+<dialog id="classmate" aria-label="阿禾的纸条">
+  <button class="letter-close" aria-label="收起纸条">×</button>
+  <canvas width="420" height="200" aria-hidden="true"></canvas>
+  <p></p><div class="signature">—— 阿禾</div>
+  <button class="letter-action"></button>
+</dialog>
 <dialog id="pouch" aria-label="打开的笔袋">
   <div class="pouch-art"><img src="pouch-nine.jpg" width="1536" height="1024" style="height:auto" alt="绿色笔袋的拉链敞开，里面放着六支绘画笔，右侧是黄、绿、粉三支荧光笔。"></div>
   <p class="pouch-hint">点笔身取笔 · 右侧三支为荧光笔</p>
@@ -264,6 +283,6 @@ drawList();
 <script src="pencil-sound.js?v=1"></script>
 <script src="studio.js?v=nap-1"></script>
 <script src="hand-paper.js?v=soft-pinch-1"></script>
-<script src="folds.js?v=paper-key-p"></script>
-<script src="nap.js?v=palm4"></script></body>
+<script src="folds.js?v=cat5"></script>
+<script src="nap.js?v=cat5"></script></body>
 </html>

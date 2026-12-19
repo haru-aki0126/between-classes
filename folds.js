@@ -27,10 +27,10 @@
     return new Promise((resolve,reject)=>{tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error);});
   }
   const copy = data => structuredClone(data);
-  const labels={arrival:'飞来的纸飞机',reply:'迟来的回信',ball:'滚来的纸团',keep:'夹进课本',send:'飞向了窗外',wall:'贴上黑板',throw:'飞向后排',sketch:'草稿本',note:'写下便签',paste:'贴进草稿本',sketchFold:'从草稿本折起'};
+  const labels={classmate:'阿禾的纸条',arrival:'飞来的纸飞机',reply:'迟来的回信',ball:'滚来的纸团',keep:'夹进课本',send:'飞向了窗外',wall:'贴上黑板',throw:'飞向后排',sketch:'草稿本',note:'写下便签',paste:'贴进草稿本',sketchFold:'从草稿本折起'};
   let current=null,visitorRow=null,expiry=0,flight=null,looking=false,gazeSequence=0,archiveDay=dateKey();
   function paperMark(){ $('.fold-corner').classList.add('has-folds'); }
-  entries().then(rows=>{if(rows.some(r=>r.data))paperMark();});
+  entries().then(rows=>{if(rows.some(r=>r.data||r.type==='classmate'))paperMark();});
   function sound(kind) {
     try {
       const Audio=window.AudioContext||window.webkitAudioContext;
@@ -85,6 +85,7 @@
     flight=anim(visitor,flightFrames(poses,edge),1450);
     flight.onfinish=()=>{sound('paper');
       anim($('#page-dent'),[{opacity:0,transform:'scaleY(1)'},{opacity:.9,transform:'translateY(2px) scaleY(.87)'},{opacity:0,transform:'scaleY(1)'}],480);anim($('#imprint'),[{opacity:.28,transform:'scale(.75)'},{opacity:.16,transform:'scale(1.18)'},{opacity:0}],550);};
+    if(row.type==='classmate')return;
     expiry=setTimeout(()=>{if(visitorRow!==row)return;const fade=anim(visitor,[{opacity:1},{opacity:0}],650);fade.onfinish=()=>{if(visitorRow===row)hideVisitor();};},8500);
   }
   function sendFlight(form,target) {
@@ -124,11 +125,137 @@
     const row=await claim(force);
     if(row){paperMark();if(seq===gazeSequence && !looking)land(row);}
   }
+  // A classmate's letters are read-only. The player's own strips keep their editor.
+  const letter=$('#classmate'), storyButton=$('#after-bell'), chalk=$('#chalk-story');
+  const stories={
+    invitation:'下课见。\n你走以后，有人把黑板上那句「画得真丑」擦掉了。\n现在那儿多了一只猫。你看，右边是不是少了三根胡子？',
+    truth:'是我擦的。\n这几天，他们一看你拿起笔就喊「大画家」，昨天我也跟着笑了。我怕他们转过来笑我。对不起。\n以前咱俩上课偷偷传画，右边的胡子总是留给你画的。',
+    keep:'我认得这三根胡子。以前我们传着画的时候，你总把最后一根画得特别长。\n明天他们再说，我会叫他们停下。你愿意的话，我们再一起画一页。',
+    erase:'我把粉笔放回去了。今天就让黑板空着吧。\n明天他们再说，我会叫他们停下。那天我跟着笑，是我做错了。你不用急着回我。'
+  };
+  let chapter, starting=false;
+  const storyReady=entries().then(rows=>{
+    chapter=rows.filter(row=>row.type==='classmate').at(-1);
+    refreshStory();
+  });
+  function drawCat(canvas,whiskers,ink){
+    const pen=canvas.getContext('2d');
+    pen.clearRect(0,0,420,200);
+    pen.lineCap=pen.lineJoin='round';
+    pen.strokeStyle=ink;pen.lineWidth=5;
+    const lines=['M106 111 Q103 90 122 70 L132 22 L172 49 Q205 39 241 48 L286 22 L292 73 Q322 116 292 145 Q261 177 205 174 Q133 174 111 137 Q106 126 106 111',
+      'M149 104 Q159 91 169 103 M233 102 Q244 90 255 101 M191 117 L209 117 L200 124 Z M200 124 Q187 140 177 128 M200 124 Q213 139 222 128',
+      'M137 114 L73 104 M137 125 L62 129 M143 136 L79 156'];
+    if(whiskers)lines.push('M267 111 L328 97 M266 124 L340 125 M262 135 Q320 151 384 168');
+    for(const line of lines)pen.stroke(new Path2D(line));
+  }
+  function refreshStory(){
+    const step=chapter?.step;
+    const onBoard=looking && ['truth','choose','return'].includes(step);
+    chalk.hidden=!onBoard;
+    $('#chalk-choice').hidden=step!=='choose';
+    $('#back-for-letter').hidden=step!=='return';
+    $('#read-chalk').hidden=step!=='truth';
+    chalk.classList.toggle('unread',step==='truth');
+    chalk.classList.toggle('erased',step==='return' && chapter.choice==='erase');
+    if(onBoard)drawCat(chalk.querySelector('canvas'),chapter.choice==='keep','#fffce6');
+    const labels={invitation:'拆开纸条',truth:'抬头看猫',choose:'抬头看猫',return:'收回信',reply:'拆开回信',finished:'再读一次'};
+    storyButton.querySelector('small').textContent=labels[step]||'收一张纸条';
+  }
+  async function remember(step,extra={}){
+    const next={...chapter,...extra,step};
+    await write(next);chapter=next;refreshStory();paperMark();
+  }
+  function deliver(){
+    if(looking||!$('#nap').hidden)return;
+    land({...chapter,form:'ball'});
+    visitor.classList.add('from-friend');
+    visitor.setAttribute('aria-label','展开同学的纸团');
+  }
+  async function startStory(){
+    if(starting)return;
+    starting=true;
+    try{
+      await storyReady;
+      if(!chapter||chapter.step==='finished'){
+        const first=stamp('classmate',{step:'invitation',text:'下课见'});
+        await write(first);chapter=first;refreshStory();
+      }
+      if(['truth','choose'].includes(chapter.step)){setGaze(true);return}
+      if(chapter.step==='return')await remember('reply');
+      if(visitorRow?.id===chapter.id)readStory(chapter);
+      else deliver();
+    }finally{starting=false}
+  }
+  function readStory(row,archive=false){
+    if(!archive)hideVisitor();
+    const final=row.step==='reply'||row.step==='finished';
+    const anonymous=row.step==='invitation'||(archive && row.step==='truth');
+    const body=final?stories[row.choice]:stories[anonymous?'invitation':'truth'];
+    let text=body;
+    if(archive && ['choose','return','reply','finished'].includes(row.step)){
+      text=stories.invitation+'\n\n'+stories.truth;
+      if(row.choice)text+='\n\n'+stories[row.choice];
+    }
+    letter.querySelector('p').textContent=text;
+    letter.querySelector('.signature').hidden=anonymous;
+    letter.setAttribute('aria-label',anonymous?'没署名的纸条':'阿禾的纸条');
+    drawCat(letter.querySelector('canvas'),row.choice==='keep','#5b7588');
+    const action=letter.querySelector('.letter-action');
+    action.textContent=archive?'合上纸条':final?'夹进课本':row.step==='invitation'?'抬头看黑板 ↑':'看看那只猫';
+    action.onclick=async()=>{
+      if(archive){letter.close();return}
+      action.disabled=true;
+      try{
+        if(final)await remember('finished',{text:row.choice==='keep'?'下课见 · 三根胡子':'下课见 · 收起粉笔'});
+        else await remember(row.step==='invitation'?'truth':'choose');
+        letter.close();if(!final)setGaze(true);
+      }finally{action.disabled=false}
+    };
+    sound('paper');letter.showModal();
+  }
+  letter.querySelector('.letter-close').onclick=()=>letter.close();
+  storyButton.onclick=startStory;
+  scene.addEventListener('after-bell',startStory);
+  $('#read-chalk').onclick=()=>readStory(chapter);
+  chalk.querySelector('canvas').onclick=()=>{
+    if(chapter?.step==='truth')readStory(chapter);
+  };
+  for(const button of chalk.querySelectorAll('[data-cat]')){
+    button.onclick=async()=>{
+      if(chapter.step!=='choose'||starting)return;
+      starting=true;
+      try{
+        sound('paper');
+        await remember('return',{choice:button.dataset.cat});
+      }finally{starting=false}
+    };
+  }
+  $('#back-for-letter').onclick=()=>setGaze(false);
+  async function returnToDesk(){
+    await storyReady;
+    if(chapter?.step==='return')await remember('reply');
+    if(['invitation','reply'].includes(chapter?.step))deliver();
+    else await receive(false);
+  }
   scene.addEventListener('gaze',e=>{
     const wasUp=looking;looking=e.detail;gazeSequence++;breeze();
-    if(looking)hideVisitor();else if(wasUp)receive(false);
+    refreshStory();
+    if(looking)hideVisitor();else if(wasUp)returnToDesk();
   });
   let callingPaper=false;
+  async function callPaper(debug=false){
+    if(callingPaper||looking||!$('#nap').hidden)return;
+    callingPaper=true;
+    try{
+      await storyReady;
+      if(!debug && ['invitation','reply'].includes(chapter?.step)){
+        if(visitorRow?.id===chapter.id)readStory(chapter);
+        else deliver();
+      }else if(debug||!visitorRow)await receive(true);
+    }finally{callingPaper=false}
+  }
+  $('#paper-shortcut').onclick=()=>callPaper();
   document.addEventListener('keydown',async e=>{
     const plainP=e.key.toLowerCase()==='p' && !e.altKey && !e.shiftKey;
     const debugP=e.code==='KeyP' && e.altKey && e.shiftKey;
@@ -136,15 +263,12 @@
     if (looking || !$('#nap').hidden || document.querySelector('dialog[open]')) return;
     if (e.target.isContentEditable || e.target.closest?.('input,textarea,select')) return;
     e.preventDefault();
-    if (callingPaper || (plainP && visitorRow)) return;
-    callingPaper=true;
-    try { await receive(true); }
-    finally { callingPaper=false; }
+    await callPaper(debugP);
   });
-  visitor.onclick=()=>{const row=visitorRow;if(!row)return;hideVisitor();openStrip(row);};
+  visitor.onclick=()=>{const row=visitorRow;if(!row)return;if(row.type==='classmate')return readStory(chapter);hideVisitor();openStrip(row);};
   for(const d of [ribbon,book,wall])d.querySelector('.paper-close').onclick=()=>d.close();
   function clockText(at){return new Date(at).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});}
-  function titleOf(r){return (labels[r.type]||'折痕')+(r.page?' · 第 '+r.page+' 页':'');}
+  function titleOf(r){if(r.type==='classmate' && ['invitation','truth'].includes(r.step))return '没署名的纸条';return (labels[r.type]||'折痕')+(r.page?' · 第 '+r.page+' 页':'');}
 
   // Small cut-paper shapes are drawn by the same renderer in the editor, sketchbook and archive.
   const scraps=['开心','闷闷的','平静','心乱','格纹','波纹','细点','斜线','下课','小雨','考试','一起画','揉烂'];
@@ -397,12 +521,13 @@
     const list=$('#timeline');list.replaceChildren();
     if(!records.length)list.textContent='这一天的书页还是平的。';
     for(const r of records){
-      const selectable=r.data || r.type==='sketch';
+      const selectable=r.data || r.type==='sketch' || r.type==='classmate';
       const el=document.createElement(selectable?'button':'div');el.className='entry';
       const time=document.createElement('time');time.textContent=clockText(r.at);el.append(time);
       if(r.data)el.append(thumb(r.data));
       const label=document.createElement('span');label.textContent=titleOf(r)+(r.text?' · '+r.text:'');el.append(label);list.append(el);
-      if(r.data)el.onclick=()=>openStrip(r);
+      if(r.type==='classmate')el.onclick=()=>readStory(r,true);
+      else if(r.data)el.onclick=()=>openStrip(r);
       else if(r.type==='sketch')el.onclick=()=>{book.close();window.deskSketch.openPage(r.page);};
     }
     if(!book.open)book.showModal();
