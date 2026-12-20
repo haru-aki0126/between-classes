@@ -573,6 +573,50 @@ main .scene,#deskbar{width:min(96vw,calc(100dvh - 94px),860px)}
  #chapter[data-kind=sketch] #leaf-buttons #cat-return,#chapter[data-kind=sketch] #leaf-buttons #cat-paste,#chapter[data-kind=sketch] #leaf-buttons #cat-file{order:2}
  #chapter[data-kind=album] #leaf-buttons button,#chapter[data-kind=sketch] #leaf-buttons button,#chapter[data-kind=keepsake] #leaf-buttons button{font-size:14px}
 }
+
+/* The last morning is read at the player's pace, like a page of C's sketchbook. */
+#chapter[data-kind=ending]{width:min(96vw,807px,calc(146dvh - 259px));padding:13px 17px 12px}
+#chapter[data-kind=ending] header{position:static;display:flex;justify-content:space-between;border:0;padding-bottom:6px}
+#chapter[data-kind=ending] #leaf-place{display:block;color:#785743;letter-spacing:.07em;font-size:16px}
+#chapter[data-kind=ending] #leaf-text{display:block;white-space:normal;color:#51453c;margin:13px auto 7px;width:96%;font-size:clamp(16px,2.25vw,20px);line-height:1.58}
+#chapter[data-kind=ending] #leaf-text span{display:block}
+#chapter[data-kind=ending] #leaf-text span+span{margin-top:.16em}
+#chapter[data-kind=ending] #leaf-buttons{justify-content:flex-end;flex-wrap:wrap;gap:6px 18px;padding:7px 2% 0;margin:12px 0 0;border-top:1px solid var(--rule)}
+#chapter[data-kind=ending] #story-art{cursor:pointer}
+@media(min-width:591px) and (min-height:561px) {
+ #chapter[data-kind=ending] #leaf-art{width:min(100%,calc(143dvh - 326px))}
+ #chapter[data-kind=ending] #leaf-text{font-size:clamp(16px,2.45dvh,20px)}
+}
+@media(min-width:591px) and (min-height:561px) and (max-height:710px) {
+ #chapter[data-kind=ending]{width:min(96vw,760px);padding-block:6px}
+ #chapter[data-kind=ending] #leaf-text{margin:8px 2%;line-height:1.45}
+ #chapter[data-kind=ending] #leaf-buttons{margin:7px 0 0;padding-top:4px}
+}
+#chapter[data-kind=ending][data-moving=true] #story-art{cursor:grab}
+#chapter[data-kind=ending][data-moving=true] #story-art:active{cursor:grabbing}
+#chapter[data-kind=ending][data-ending="3"] #story-art{cursor:default}
+#chapter[data-kind=ending][data-ending="3"] #leaf-buttons{justify-content:center}
+#chapter[data-kind=ending][data-ending="3"] #leaf-buttons button{order:0;padding:5px 12px;min-height:41px;background:#fff1d5;color:#64462f;border:1px solid #dfcda9;border-radius:4px}
+#chapter[data-kind=ending][data-ending="3"] #leaf-buttons button:is(:hover,[aria-pressed=true]){background:#ffdfaa;border-color:#bb9061}
+#chapter[data-kind=ending][data-ending="6"] #leaf-text span+span{color:#825429}
+@media(max-width:590px){
+ #chapter[data-kind=ending]{padding:8px 10px 10px}
+ #chapter[data-kind=ending] #leaf-text{font-size:16px;margin-block:12px;line-height:1.65}
+ #chapter[data-kind=ending] #leaf-text span+span{margin-top:.38em}
+ #chapter[data-kind=ending] #leaf-buttons{gap:5px 9px;padding-inline:0}
+ #chapter[data-kind=ending] #leaf-buttons button{font-size:15px}
+ #chapter[data-kind=ending][data-ending="3"] #leaf-buttons button{padding:6px}
+}
+@media(max-height:560px) and (orientation:landscape){
+ #chapter[data-kind=ending]{display:grid;width:min(96vw,1000px);grid-template-columns:53% 1fr;column-gap:12px;grid-template-rows:auto 1fr auto;padding:6px 12px}
+ #chapter[data-kind=ending]:not([open]){display:none}
+ #chapter[data-kind=ending] header{grid-row:1;grid-column:2;padding:0}
+ #chapter[data-kind=ending] #leaf-art{grid-row:1/4;grid-column:1;width:100%}
+ #chapter[data-kind=ending] #leaf-text{grid-column:2;grid-row:2;width:100%;font-size:15px;margin:6px 0;align-self:center}
+ #chapter[data-kind=ending] #leaf-buttons{grid-column:2;grid-row:3;gap:2px 12px;margin-top:0;padding:4px 0}
+ #chapter[data-kind=ending] #leaf-buttons button{min-height:30px!important;font-size:14px}
+ #chapter[data-kind=ending] #leaf-buttons button kbd{display:none}
+}
 </style><style>
     #frame[data-arriving] #world { opacity:0; pointer-events:none }
     #frame[data-arriving]::before { content:"课 间"; position:absolute; inset:0; display:grid;
@@ -3386,7 +3430,7 @@ function syncTale(){
   else if(stage==='dream')msg=['Z','趴一会儿，看看梦里的黑板'];
 
   else if(stage==='friends')msg=['1 / 2','挪笔袋 · 翻画本'];
-  else if(stage==='after')msg=['空格',lastPage.finished()?'主线已结束 · 翻画册，回看开场':'翻回两张画，画最后一格'];
+  else if(stage==='after')msg=['空格',!lastPage.finished()?'翻回两张画，画最后一格':ending.done()?'翻画册 · 回看故事':ending.label()+' · 后半句'];
   else msg=['Q','起身，往左走到教室门口'];
   lineHint(deskThread,msg,visitor&&!up?'纸团':stage==='friends'?'课间':null);deskThread.hidden=!napEl.hidden;
   if(campus.open)refresh();
@@ -3394,7 +3438,7 @@ function syncTale(){
 }
 function whoLeft(){return tale.B?' D ':tale.D?' B ':' B 或 D '}
 function lineHint(b,[k,words],prefix){
-  const tag=prefix||(tale.stage==='friends'&&!tale.B?'课间':'')||(tale.stage==='after'?'回看':'主线');
+  const tag=prefix||(tale.stage==='friends'&&!tale.B?'课间':'')||(tale.stage==='after'&&ending.done()?'回看':'主线');
   const mark=(stored?'':'仅本次 · ')+tag;
   const sig=mark+k+words;
   if(b.dataset.sig===sig)return;
@@ -3437,13 +3481,16 @@ function route(){
    return sign('找'+whoLeft()+'说句话',list[0])
  }
  if(hallStage())return sign('去左边的门口',places.class[1]);
- return sign(stage==='dream'?'回座位，按 Z 趴一会儿':stage==='sealed'?'回座位，拆蓝纸条':lastPage.finished()?'回座位，翻看画册':'回座位，看留下的画',places.class[3],'Q')
+ return sign(stage==='dream'?'回座位，按 Z 趴一会儿':stage==='sealed'?'回座位，拆蓝纸条':lastPage.finished()&&!ending.done()?'回座位，读尾声':lastPage.finished()?'回座位，翻看画册':'回座位，看留下的画',places.class[3],'Q')
 }
 function deskAction(){
  if(sceneEl.classList.contains('board-view'))return setGaze(false);
  if(!$('#visitor').hidden)return $('#visitor').click();
  if(tale.stage==='dream')return $('#nap-shortcut').click();
- if(tale.stage==='after')return showPaper('album');
+ if(tale.stage==='after'){
+   if(lastPage.finished()&&!ending.done())return ending.start();
+   return showPaper('album')
+ }
  if(tale.stage==='friends')return traces.open(traces.visits().desk?'book':'desk');
  if(!sceneNote.hidden)return sceneNote.click();
  standBtn.click()
@@ -3516,6 +3563,11 @@ document.addEventListener('keydown',e=>{
   if(guide.open){if(k==='?'||k==='/'||k==='escape'||space)use(()=>guide.close());return}
   if(chapter.open){
     if(k==='escape'){use(closeLeaf);return}
+    if(panel==='ending'){
+      if(space&&e.target.matches('button:focus-visible'))return use(()=>e.target.click());
+      if(space||['1','2','arrowleft','arrowright'].includes(k))return use(()=>ending.key(k));
+      return
+    }
     if(panel==='opening'){
       if(space&&e.target.matches('button:focus-visible'))return use(()=>e.target.click());
       if(space||['1','2','arrowleft','arrowright'].includes(k))return use(()=>opening.key(k));
@@ -3711,8 +3763,8 @@ function panelScene(kind,ms){
     },-.17+.114*rise);
  }else if(kind==='album'){
     lastPage.spread(t);
- }else if(kind==='keepsake'){
-    lastPage.keepsake(t);
+ }else if(kind==='ending'){
+    ending.draw(t,ms);
  }else{
    if(kind==='talk')encounters.talk(t,ms);
    else encounters.pair(kind,t,hover);
@@ -3744,10 +3796,11 @@ const prompts={
  print:['窗台 · D','窗光下','放下'],copy:['过道','', '收好纸条'],
  talk:['和 B 说话','拼好再说，或者把半句话递出去','拼一片'],d:['和 D 说话','往左递给 D，往右先收起','向左递 · 告诉她'],
  reply:['课间','','放下'],album:['那一格','翻看留下的纸','合上'],
- opening:['发卷子那天','',''],keepsake:['尾声 · 最后一格','主线到这里结束，课间还在继续。','回到课桌']
+ opening:['发卷子那天','',''],ending:['尾声 · 后半句','','']
 };
 function checkpoint(parts){change(tale.stage,parts)}
 function closeLeaf(){
+ if(panel==='ending')ending.leave();
  if(panel==='exchange'){exchange.abort();delete chapter.dataset.beat}
  if(panel==='sketch')lastPage.abort();
  chapter.removeAttribute('aria-label');
@@ -3769,6 +3822,7 @@ function paperButton(name,fn,key=''){
 }
 function showPaper(kind){
  const former=panel;clearMotion();paperPoint=gesture=null;panel=kind;panelTime=performance.now();amount=0;pin=shift=busy=false;blendTo=null;
+ if(former==='ending'&&kind!=='ending')ending.leave();
  if(kind!=='opening')delete chapter.dataset.opening;
  pieces=kind==='joke'?[...(tale.joke||[])]:kind==='talk'?[...(tale.held||[])]:[];pushed=!!tale.brokeIn;interruptAt=pushed?panelTime-650:0;
  if(['tape','light','pull'].includes(kind))amount=tale.amount||0;
@@ -3785,7 +3839,7 @@ function showPaper(kind){
  }
  if(kind==='d'){main.style.order='0';paperButton('先收起',()=>giveD(2),'K').id='d-keep'}
  if(kind==='album')lastPage.controls();
- if(kind==='keepsake')lastPage.endControls();
+ if(kind==='ending')ending.controls();
  if(kind==='opening')opening.controls();
  if(kind==='joke'||kind==='talk')makeBits();
  if(!chapter.open){chapter.showModal();
@@ -3884,13 +3938,15 @@ function doStep(){
  if(panel==='copy'){
     change('friends');closeLeaf();return
  }
- if(panel==='reply'||panel==='album'||panel==='keepsake'){closeLeaf();return}
+ if(panel==='ending')return ending.next();
+ if(panel==='reply'||panel==='album'){closeLeaf();return}
  advanceGesture()
 }
 function finger(e){
  const r=leaf.getBoundingClientRect();return [(e.clientX-r.left)*800/r.width,(e.clientY-r.top)*500/r.height]
 }
 leaf.onpointerdown=e=>{
+ if(panel==='ending')return ending.down(e);
  if(panel==='sketch')return lastPage.down(e);
  if(panel==='inspect')return traces.down(e);
  if(panel==='exchange')return exchange.down(e);
@@ -3899,6 +3955,7 @@ leaf.onpointerdown=e=>{
  gesture={start:amount,dist:0,last:0,id:e.pointerId}
 };
 leaf.onpointermove=e=>{
+ if(panel==='ending')return ending.move(e);
  if(panel==='sketch')return lastPage.move(e);
  if(panel==='inspect')return traces.move(e);
  if(panel==='exchange')return exchange.move(e);
@@ -3917,6 +3974,7 @@ leaf.onpointermove=e=>{
  if(d>.004&&performance.now()-gesture.last>65){rustle(.118,.045+Math.min(d,.06),panel==='tape'?4300:2100);gesture.last=performance.now()}
 };
 function releaseLeaf(e,cancel){
+ if(panel==='ending')return ending.up(e,cancel);
  if(panel==='sketch')return lastPage.up(e,cancel);
  if(panel==='inspect')return traces.up(e,cancel);
  if(panel==='exchange')return exchange.up(e,cancel);
@@ -3981,7 +4039,7 @@ const exchange=(()=>{
  let beat=0,stretch=0,prior='',nowPath='',ending=false,pending='';
  const here=()=>chapter.open&&panel==='exchange';
  const aria={o:'圆润的气泡',x:'尖锐的气泡'};
- function portrait(id,u,v,z,stress,now,talk,mood='argument'){
+ function portrait(id,u,v,z,stress,now,talk,mood='argument',clips=true){
    const isB=id==='B',isD=id==='D',d=id==='C'?-1:1;
    const hair=friends[id].hair, uni=friends[id].stripe, blush=isB?'#eeb39d':'#edac93';
    const bob=reduced?0:Math.sin(now*1.93+(isB?1:4))*1.3;
@@ -4019,7 +4077,7 @@ const exchange=(()=>{
    }else{
      path('M-68 69C-144 16 -136 -96 -46 -119Q59 -141 99 -27Q55 -28 28 -77Q33 -44 51 -29Q15 -32 -1 -67Q-14 -36 -36 -10L-44 58Z',hair,outline,3);
      path('M-90 -77Q-71 -98 -37 -100M22 -111Q62 -99 73 -70',null,'#7c6559',3);
-     for(const y of (isD?[-28]:[-40,-19])){line([-104,y,-60,y-12],outline,18);line([-104,y,-60,y-12],isD?'#8ac098':'#ffc454',12)}
+     if(clips)for(const y of (isD?[-28]:[-40,-19])){line([-104,y,-60,y-12],outline,18);line([-104,y,-60,y-12],isD?'#8ac098':'#ffc454',12)}
    }
    path('M-23 16C-48 -12 -67 27 -42 42Q-31 49 -19 38',skin,outline,2.7);
    path('M-42 27Q-37 19 -32 28',null,'#c48f78',2.2);
@@ -4625,7 +4683,7 @@ const lastPage=(()=>{
   ];
   let hand=null,part=0,inked=[],when=0,choice=0,redo=false;
   const finished=()=>tale.cat===strokes.length||!!(tale.lastFiled&&tale.marks?.length);
-  function loadPage(){part=tale.cat||0;inked=tale.marks||[];when=-2000;hand=null}
+  function loadPage(sample=false){part=sample?5:tale.cat||0;inked=sample?[]:tale.marks||[];when=-2000;hand=null}
   function spread(t){
     tableTop();
     const reveal=soft(t/.52);
@@ -4652,8 +4710,9 @@ const lastPage=(()=>{
   function controls(){
     redo=false;loadPage();
     if(finished()){
-      $('#leaf-title').textContent='最后一格已留在这里。';
-      paperButton('看尾声',finish).id='read-ending';
+      $('#leaf-title').textContent=ending.done()?'最后一格已留在这里。':'那张画，还有后半句。';
+      paperButton(ending.label(),()=>ending.start()).id='read-ending';
+      if(ending.done())paperButton('看最后一页',()=>ending.start(true)).id='read-last';
     }
     paperButton(finished()?'再添几笔':part||inked.length?'接着画':'画最后一格',open,'3').id='third-panel';
     paperButton('回看开场',()=>opening.start(true)).id='recall-opening';
@@ -4709,35 +4768,20 @@ const lastPage=(()=>{
   function save(){checkpoint({cat:part,marks:inked,lastFiled:false});updateTools()}
   function finish(){
     if(hand)return;
-    checkpoint({lastFiled:true});showPaper('keepsake');
+    checkpoint({lastFiled:true});ending.start(ending.done());
     rustle(.38,.086,1580);ding(364,.021,.46);ding(492,.019,.59,.18)
   }
-  function keepsake(t){
-    const p=reduced?1:soft(t/.73);
-    at(82,47,.614,()=>penPage(false,1,1),-.14);
-    at(432,15,.63,()=>award(),.095);
-    pencilAt(199,360-12*p,2.76,friends.C.accent);
-    pencilAt(630,382+20*p,.46,friends.B.accent);
-    const scale=1-.348*p;
-    at(400,250+38*p,scale,()=>{
-      box(-389,-236,802,499,3,'#67412933',null);
-      at(-400,-250,1,()=>drawing(0,true));
-      path('M-75 -267L86 -262L84 -217L-76 -222Z','#e6ae81cc',null);
-      for(let j=0;j<10;j++)line([-71+j*16,-228,-58+j*16,-257],'#ffedc189',5)
-    },-.044*p)
-  }
-  function endControls(){
-    loadPage();
-    leaf.setAttribute('aria-label','最后一格夹在两张画上。主线已结束。空格回到课桌。');
-    paperButton('回看开场',()=>opening.start(true)).id='recall-opening';
-    paperButton('贴进草稿本',paste).id='cat-paste';
-    paperButton('翻回画册',()=>showPaper('album')).id='cat-return'
+  // Flatten a copy for the desk scene. Hair slides never change the saved drawing.
+  function snapshot(sample=false){
+    loadPage(sample);
+    const image=document.createElement('canvas');image.width=1600;image.height=1000;
+    const prev=c;c=image.getContext('2d');c.scale(2,2);c.lineJoin=c.lineCap='round';
+    try{drawing(0,true)}finally{c=prev}
+    return image
   }
   async function paste(){
     if(hand||(!inked.length&&!part))return;
-    const image=document.createElement('canvas');image.width=1600;image.height=1000;
-    const prev=c;c=image.getContext('2d');c.scale(2,2);c.lineJoin=c.lineCap='round';
-    try{drawing(performance.now(),true)}finally{c=prev}
+    const image=snapshot();
     closeLeaf();await window.deskSketch.paste(image)
   }
   function add(){
@@ -4789,7 +4833,305 @@ const lastPage=(()=>{
     leaf.focus({preventScroll:true});paintPanel();rustle(.27,.072,2200);
     if(!reduced)leaf.animate([{transform:'translateX(14%) rotate(3deg)',opacity:.24},{transform:'none',opacity:1}],{duration:415,easing:'ease-out'})
   }
-  return {open,spread,controls,draw,add,abort,down,move,up,finished,keepsake,endControls}
+  return {open,spread,controls,draw,add,abort,down,move,up,finished,snapshot,paste}
+})();
+// The next morning. Keep C's account of what happened separate from the
+// two earlier conversations. No branch checks whether D forgave her.
+const ending=(()=>{
+  const done=()=>tale.finalLine?.beat===6;
+  const title=()=>done()?'重读尾声':tale.finalLine?.beat?'接着读尾声':'读尾声';
+  const names=['第二天 · 早读前','两张画','前桌的声音','后半句','那张原稿','下一个课间','课间 · 完'];
+  const buttonsByBeat=['翻开画本','抽出原稿','向左揭开涂改带','','收起原稿','把发卡别在画本上','回到课桌'];
+  const first='那张脸是 B 画的。',rest='那句话是我写的。',own='我也跟着笑了。';
+  const taunt='哎呀，装好人又是第一。',question='画 D 那张，是 B 一个人画的吧？';
+  let beat=0,way='',sample=false,replay=false,picture=null,part=0,force=0,drag=null,snap=null,lastSound=0,highlight=0;
+  function fromLink(){
+    const url=new URL(location.href);
+    if(previewHall||previewExplore||previewComic||url.searchParams.get('scene')!=='ending')return;
+    url.searchParams.delete('scene');
+    try{history.replaceState(history.state,'',url)}catch{}
+    sit();start(false,true)
+  }
+  function start(last=false,fromStart=false){
+    sample=tale.stage!=='after'||!lastPage.finished();
+    replay=done()||(fromStart&&!!tale.finalLine?.beat);
+    picture=lastPage.snapshot(sample);
+    const resume=!fromStart&&!replay&&!sample;
+    beat=last?6:resume?tale.finalLine?.beat||0:0;
+    way=last||resume?tale.finalLine?.way||'':'';
+    part=resume?tale.finalLine?.part||0:0;
+    showPaper('ending')
+  }
+  function remember(){
+    if(!replay&&!sample)checkpoint({finalLine:{beat,way,part}})
+  }
+  function leave(){
+    drag=snap=null;picture=null;busy=false;
+    delete chapter.dataset.ending;delete chapter.dataset.moving;
+    paragraph.replaceChildren();leaf.removeAttribute('aria-describedby');
+    $('#leaf-hide').title='先放下，进度会保留'
+  }
+  function turn(n){
+    beat=n;part=force=0;drag=snap=null;busy=false;
+    remember();showPaper('ending');
+    if(!reduced){
+      leaf.animate([{opacity:.72,transform:'translateY(3px)'},{opacity:1,transform:'none'}],{duration:330,easing:'ease-out'});
+      paragraph.animate([{opacity:.16,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:400,easing:'ease-out'})
+    }
+  }
+  function copy(){
+    const spoken=way==='voice';
+    const earlier=tale.D===1?'我已经跟 D 道过歉了。可听见前桌只提 B 的名字，我居然还是松了口气。':
+      tale.D===2?'D 谢我没跟着画她的时候，我没告诉她那句话是谁写的。刚才，我差点又这么做了。':
+      'D 谢我没跟着画她的时候，我记得自己竟然松了口气。';
+    switch(beat){
+      case 0:return ['今天我把两枚黄发卡藏进了笔袋。后排还是有人学我说话。','我低头找了半天的笔，才发现笔一直握在手里。'];
+      case 1:return ['有一阵子，我每次难受，都会在心里骂自己一句“活该”。好像我也被笑够了，就跟 D 扯平了。','可我今天再难受，也没法让她那天好过一点。'];
+      case 2:return ['“那张脸是 B 画的。”','这句话是真的。我差点又只说到这里。'];
+      case 3:return [earlier,'我把原稿摊平。还有半句话。'];
+      case 4:return spoken?['我说得很轻。前桌只回了一声“哦”，就转了回去。','后排又笑了。我不知道这次在笑谁，肩膀还是缩了一下。']:
+        ['我没能说出口，就把写好的那几行字转给前桌看。她看完，轻轻把本子推了回来。','后排又笑了。我不知道这次在笑谁，肩膀还是缩了一下。'];
+      case 5:return ['我后悔那天跟着笑。今天他们那样说我，我也真的很委屈。','我可以认错。可我不用把那句“活该”也认下来。'];
+      case 6:return ['不知道明天他们还会不会笑。至少这一次，我没把自己从那幅画里擦掉。','发卡就先夹在画本上吧。明天戴不戴，明天再说。'];
+    }
+  }
+  function illustration(){
+    return ['C 没戴发卡。后排有人说，'+taunt,'一张画着 D 的绿发夹，一张画着我的两枚黄发卡。',question+' 画上盖着一条涂改带。','涂改带下面是我写的“'+jokeText+'”',first+rest+own,'黄发卡和我画的最后一格。','两枚发卡别在我画的最后一格旁边。'][beat]
+  }
+  function controls(){
+    chapter.dataset.ending=beat;chapter.dataset.moving=String(beat===2||beat===5);
+    chapter.scrollTop=0;chapter.setAttribute('aria-labelledby','leaf-place');
+    $('#leaf-place').textContent=(sample?'试读 · ':replay&&!done()?'回看 · ':'')+names[beat];
+    $('#leaf-hide').title=sample||replay?'结束回看，原进度不变':'放下，留到下次再读';
+    leaf.setAttribute('aria-label',illustration());
+    leaf.setAttribute('aria-describedby','leaf-text');
+    paragraph.replaceChildren(...copy().map(s=>{const el=document.createElement('span');el.textContent=s;return el}));
+    const main=$('#paper-next');
+    main.lastChild.textContent=beat===5&&part?'别上另一枚':buttonsByBeat[beat];
+    if(beat===3){
+      main.remove();highlight=0;
+      for(const [n,value,words] of [[1,'voice','把后半句说出来'],[2,'ink','写给前桌看']]){
+        const b=paperButton(words,()=>answer(value),String(n));b.id='ending-'+value;
+      }
+      select(0)
+    }
+    if(beat===6){
+      if(!sample){
+        paperButton('贴进草稿本',lastPage.paste).id='cat-paste';
+        paperButton('翻回画册',()=>showPaper('album')).id='cat-return'
+      }else main.lastChild.textContent='结束试读，回到课桌';
+    }else if(!sample&&beat===0){
+      paperButton('翻回画册',()=>showPaper('album')).id='cat-return'
+    }
+  }
+  function select(n){
+    highlight=n;Array.from(buttons.children).forEach((el,j)=>el.setAttribute('aria-pressed',String(j===n)))
+  }
+  function answer(value){
+    if(beat!==3||busy||panel!=='ending')return;
+    way=value;turn(4);if(way==='ink')rustle(.30,.033,2940)
+  }
+  function next(){
+    if(busy||drag||panel!=='ending')return;
+    if(beat===6)return closeLeaf();
+    if(beat===3)return answer(highlight?'ink':'voice');
+    if(beat===2||beat===5)return animateTo(1);
+    turn(beat+1)
+  }
+  function key(k){
+    if(beat===3){
+      if(k==='1'||k==='2')return answer(k==='1'?'voice':'ink');
+      if(k==='arrowleft'||k==='arrowright')return select(k==='arrowleft'?0:1)
+    }
+    if(k===' '||k==='enter')next()
+  }
+  function animateTo(target){
+    busy=true;snap={start:performance.now(),from:force,to:target,duration:reduced?1:Math.max(120,(beat===5?770:610)*Math.abs(target-force))};
+    rustle(.21,.055,beat===2?3400:1450)
+  }
+  function down(e){
+    if(e.button!==0||!e.isPrimary||busy||drag||beat===3)return;
+    const [x,y]=finger(e);leaf.setPointerCapture(e.pointerId);
+    drag={id:e.pointerId,x,y,dist:0};
+  }
+  function move(e){
+    if(!drag||e.pointerId!==drag.id)return;
+    const [x,y]=finger(e),dx=x-drag.x,dy=y-drag.y;
+    drag.dist=Math.max(drag.dist,Math.hypot(dx,dy));
+    if(beat!==2&&beat!==5)return;
+    const f=unit(beat===2?(-dx-.24*dy)/231:(-dx-.14*dy)/(part?406:505));
+    if(Math.abs(f-force)>.01&&performance.now()-lastSound>100){
+      lastSound=performance.now();rustle(.095,.028,beat===2?3500:1700)
+    }
+    force=f
+  }
+  function up(e,cancel){
+    if(!drag||drag.id!==e.pointerId)return;
+    const tap=drag.dist<13;drag=null;
+    if(beat===2||beat===5)return animateTo(!cancel&&(tap||force>.48)?1:0);
+    if(!cancel&&tap)next()
+  }
+  window.addEventListener('blur',()=>{if(panel==='ending'&&drag){drag=null;force=0}});
+  function clip(x,y,size,angle){
+    at(x,y,size,()=>{
+      path('M-54 1Q-53 -11 -40 -12L46 -9Q61 -8 60 4T46 16L-43 13Q-55 11 -54 1Z','#81502f25',null);
+      path('M-56 -1Q-55 -13 -42 -14L44 -11Q59 -10 58 2T44 14L-45 11Q-57 9 -56 -1Z','#f5c24f','#885a38',2.7);
+      path('M-44 -5Q-45 -9 -34 -8L39 -6M-42 4L34 6Q48 5 49 -2',null,'#ffec9b',3.7);
+      oval(39,0,4,4,'#b57c44');
+    },angle)
+  }
+  function pouch(x,y,s,angle){
+    at(x,y,s,()=>{
+      box(6,11,302,113,30,'#8c62402e',null);
+      box(0,-17,296,125,34,'#a5af91',ink,2.5);
+      path('M10 12Q51 -6 139 -1L263 4Q286 4 282 30L8 44Z','#776f60',ink,2);
+      at(141,14,.76,()=>pencilAt(-117,3,-.05,friends.B.accent));
+      clip(79,13,.73,-.27);clip(91,21,.72,-.22);
+      box(0,25,304,91,17,'#b6bea3',ink,2.3);
+      line([12,31,291,31],'#fff1d0',4);
+      for(let i=18;i<280;i+=7)line([i,28,i,34],'#a19175',1);
+      box(233,52,52,30,5,'#d89a76','#96755c',1.8);
+      line([245,66,271,66],'#ffe0ae',2.4);
+      oval(290,27,9,7,'#e6c68e',ink);line([292,30,295,57],ink,2);
+      path('M288 52Q324 44 310 88Q301 113 268 111Q293 95 288 52Z','#d47760',ink,2.5);
+      path('M277 54Q289 38 302 48L312 58L299 56Q296 69 287 57Z','#dfd078',ink,2);
+      path('M289 70l6 3 M305 70l-4 3 M294 83q4 -4 8 0',null,ink,2.9)
+    },angle)
+  }
+  function whisper(words,u,v,scale,tailLeft){
+    at(u,v,scale,()=>{
+      const hw=words.length*14.8+32;
+      box(-hw,-35,hw*2,70,28,'#fffaf0','#997d71',2);
+      const sign=tailLeft?-1:1;
+      at(sign*(hw-44),-31,1,()=>{
+        c.scale(sign,1);
+        path('M-16 -2Q23 -4 52 -34Q47 -13 12 1','#fffaf0','#997d71',2);
+        line([-11,-1,11,0],'#fffaf0',5)
+      });
+      label(words,0,1,29,'#785b57')
+    })
+  }
+  function seat(t,reply){
+    exchange.classroom(t);
+    const h=reduced?0:Math.sin(t*1.8)*1.5;
+    exchange.portrait('C',525,212+h,1.02,reply ? .1 : .18,t,reply&&t<1.1,reply?'still':'down',false);
+    box(-4,353,812,155,0,'#ecc8aa','#a88a72',2);
+    shape([10,355,237,355,451,500,224,500],'#ffe4bb',null);
+    line([0,362,800,362],'#fff1d8',4);
+    at(328,380,.46,()=>penPage(false,reply?0:1,.04),.056);
+    pouch(27,382,.83,-.085);
+    at(531,402,.94,()=>{
+      path('M5 10Q31 -29 86 -20L140 -5L147 25L30 34Z',skin,ink,2.7);
+      path('M90 -19Q124 -32 150 -25Q131 -43 99 -55Q100 -75 77 -90Q120 -95 147 -60Q209 -32 233 12Q253 62 202 65L91 38L105 12Z','#fff9ea',ink,2.5);
+      path('M149 -25Q173 -19 186 -26 M139 -17L154 -19',null,'#aa9d8b',2.2);
+      path('M95 -13L110 -14L125 40L112 39Z','#8ca0ad',ink,1.8);
+      pencilAt(-64,48,-.56,friends.C.accent);
+      path('M93 19Q37 -31 6 -12Q-12 -5 -5 10Q-19 15 -13 26Q-17 39 0 44L54 45Q77 47 93 34',skin,ink,2.8);
+      path('M-5 10L29 9Q46 12 51 22M-13 26L20 27Q34 27 39 36',null,'#bd8870',2.3)
+    });
+    if(reply){
+      speak(307,63,first,'C',1,1.04);
+      speak(257,161,rest,'C',1,1.03);
+      speak(270,249,own,'C',1,.95)
+    }else whisper(taunt,237,80,1.08,true);
+  }
+  function pair(t){
+    const p=reduced?1:soft(t/.53);
+    at(166,24,.46,()=>pencilAt(0,18,.32,friends.B.accent));
+    at(43-22*p,103,.765,()=>penPage(false,1,.11),-.12);
+    at(338+22*p,126,.783,()=>award(),.096);
+    pencilAt(316,417,3.02,friends.C.accent);
+    clip(542,429,.83,-.16);clip(547,454,.82,-.09)
+  }
+  function original(t){
+    const peel=beat===2?force:1,writing=beat===4;
+    if(!writing)whisper(question,390,66,1.04,true);
+    at(9,164,.69,()=>littleBook(-238,48,.88),-.095);
+    const s=writing ? .74 : .979,xx=writing?89:122,yy=writing?23:134;
+    at(xx,yy,s,()=>{
+      penPage(false,1-peel);
+      if(beat===2){
+        const root=470-234*peel,h=18+30*Math.sin(peel*Math.PI);
+        const len=19+peel*173;
+        c.save();c.globalAlpha=1-soft((peel-.84)/.16);
+        at(root,97,1,()=>{
+          path('M0 0 Q'+(-len*.36)+' '+(-h)+' '+(-len)+' '+(-h+6)+'l-5 38Q-22 23 0 43Z','#f5efd9','#bea88d',1.4);
+          line([0,0,0,42],'#b6a288',2);
+        });
+        if(peel<.18)arrowMark(364+(reduced?0:Math.sin(4*t)*5),232,Math.PI);
+        c.restore()
+      }
+    },-.037);
+    if(writing){
+      at(196,215,1,()=>{
+        box(10,9,530,237,5,'#59361d2c',null);
+        box(0,0,530,237,4,'#fff8e2','#af906b',2);
+        for(let k=0;k<4;k++)line([7,58+51*k,520,58+51*k],'#c3cfd0',1.5);
+        line([36,5,36,230],'#dcad98',1.7);
+        [first,rest,own].forEach((words,j)=>label(words,64,37+j*53,34,j?penGold:ink,'left'));
+        label('— C',436,192,32,penGold);
+        path('M386 213q45 5 92 -3',null,'#d8a75f',2.8);
+      },.055);
+      pencilAt(113,255,1.44,friends.C.accent)
+    }else pencilAt(637,354,-.93,friends.C.accent)
+  }
+  function book(t){
+    const ready=beat===6;
+    const progress=ready?2:part+force;
+    const z=ready&&!reduced?soft(t/1.2):0;
+    at(400,250,1+z*.036,()=>{
+      c.translate(-400,-250);
+      box(38,54,546,412,14,'#81533827',null);
+      box(32,39,542,411,15,'#af7562','#936d58',2);
+      box(38,34,531,405,14,'#e98e77',ink,2.1);
+      box(46,29,517,402,8,'#fdf4da',sepia,2);
+      for(let i=0;i<13;i++){
+        const v=53+i*29;
+        oval(62,v,4,4,'#b68d72');line([26,v,61,v],'#9e765e',6);line([27,v-1,59,v-1],'#ffe1b6',2.5)
+      }
+      at(82,81,.576,()=>{
+        box(7,11,800,500,2,'#8c613528',null);
+        c.drawImage(picture,0,0,800,500)
+      },.025);
+      at(511,377,1,()=>path('M-42 -6L31 0L28 23L-46 15Z','#efb098ab',null),-.51);
+      pencilAt(629,433,-1.36,friends.C.accent);
+      for(let j=0;j<2;j++){
+        const f=unit(progress-j),a=soft(f),wave=reduced?0:Math.sin(Math.PI*f);
+        const u=blend(662+j*6,157+j*109,a),v=blend(103+51*j,79+j*2,a)-wave*35;
+        if(!ready&&j===part){
+          c.save();c.setLineDash([6,5]);box(103+j*109,68+j*2,102,20,9,null,'#ae8760aa',1.8);c.restore();
+          if(!force)arrowMark(590+(reduced?0:Math.sin(t*3)*4),v,Math.PI)
+        }
+        clip(u,v,.85+wave*.15,blend(j===0?-.24:.12,.025,a))
+      }
+      if(ready){
+        path('M377 397Q423 402 512 398M396 407L448 407',null,'#c3ae9077',2.4)
+      }
+    })
+  }
+  function draw(t,ms){
+    if(snap){
+      const n=unit((ms-snap.start)/snap.duration);
+      force=blend(snap.from,snap.to,soft(n));
+      if(n===1){
+        const moved=snap.to===1;snap=null;busy=false;
+        if(moved){
+          if(beat===2){turn(3);return}
+          ding(764,.030,.115);ding(526,.019,.118,.044);
+          if(part===0){
+            part=1;force=0;remember();
+            $('#paper-next').lastChild.textContent='别上另一枚';
+            leaf.setAttribute('aria-label','还剩一枚发卡。向左拖动或按空格把它别在画本上。')
+          }else{turn(6);return}
+        }
+      }
+    }
+    if(beat===0||beat===4&&way==='voice')seat(t,beat===4);
+    else if(beat===1)pair(t);
+    else if(beat<5)original(t);
+    else book(t)
+  }
+  return {done,label:title,fromLink,start,draw,next,key,down,move,up,leave,controls}
 })();
 // All the controls live in the paper margin, leaving the drawing itself clear.
 const bar=document.createElement('nav');bar.id='deskbar';bar.setAttribute('aria-label','课桌动作');
@@ -5076,6 +5418,7 @@ function loop(ms){
 }
 saveBag();connectStory();campus.showModal();if(previewHall||previewExplore)enter('pass',239);else enter('class',820);if(previewComic)exchange.open();requestAnimationFrame(loop);
 opening.fromLink();
+ending.fromLink();
 
 })();</script><script>
     (() => {
