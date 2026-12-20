@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#eeeae1">
-<title>课间 · 那一格</title>
+<title>课间 · 那一格</title><link rel="preload" href="afternoon.png" as="image" fetchpriority="high">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%0A%3Crect%20x%3D%224%22%20y%3D%222%22%20width%3D%2224%22%20height%3D%2228%22%20rx%3D%224%22%20fill%3D%22%23f2b39c%22%20stroke%3D%22%23705748%22%20stroke-width%3D%222%22/%3E%0A%3Cpath%20d%3D%22M9%203v26%22%20stroke%3D%22%23936c58%22%20stroke-width%3D%222%22/%3E%0A%3Crect%20x%3D%2213%22%20y%3D%227%22%20width%3D%2211%22%20height%3D%227%22%20rx%3D%221%22%20fill%3D%22%23fff1d7%22/%3E%0A%3Cpath%20d%3D%22M18%2029v-9h6v9l-3-2z%22%20fill%3D%22%23607e6f%22/%3E%0A%3C/svg%3E">
 <style>
 * { box-sizing: border-box }
@@ -555,7 +555,14 @@ main .scene,#deskbar{width:min(96vw,calc(100dvh - 94px),860px)}
 }
 #chapter[data-kind=inspect] #leaf-art{margin-top:5px}
 @media(max-width:520px){#chapter[data-kind=exchange] #leaf-buttons button{min-width:58px;gap:0}#chapter[data-kind=exchange] #leaf-buttons button kbd{display:none}#chapter[data-kind=exchange] header{top:6px;right:6px}#chapter[data-kind=exchange] #leaf-hide{min-height:27px;width:27px}}
-</style></head>
+</style><style>
+    #frame[data-arriving] #world { opacity:0; pointer-events:none }
+    #frame[data-arriving]::before { content:"课 间"; position:absolute; inset:0; display:grid;
+      place-items:center; font:24px "Kaiti SC",KaiTi,serif; letter-spacing:.18em;
+      color:#806b54; background:linear-gradient(144deg,#f3dec9,#ffefd0 52%,#e8cfba) }
+    #campus #world { transition:opacity .28s ease-out }
+    @media(prefers-reduced-motion:reduce){#campus #world{transition:none}}
+    </style></head>
 <body>
 <main>
   <section class="scene" aria-label="课桌视角">
@@ -587,7 +594,7 @@ main .scene,#deskbar{width:min(96vw,calc(100dvh - 94px),860px)}
 <dialog id="campus" aria-label="课间的校园">
   <img id="backdrops" hidden src="afternoon.png" alt="">
 
-  <div id="frame"><canvas id="world" tabindex="0" aria-label="方向键或 A D 走路，空格互动，也可以直接点场景"></canvas></div>
+  <div id="frame" data-arriving><canvas id="world" tabindex="0" aria-label="方向键或 A D 走路，空格互动，也可以直接点场景"></canvas></div>
   <button class="thread" id="campus-thread" aria-live="polite"></button>
   <footer class="below">
     <span id="place">高二 · 教室</span>
@@ -4850,5 +4857,24 @@ function loop(ms){
 }
 saveBag();connectStory();campus.showModal();if(previewHall||previewExplore)enter('pass',239);else enter('class',820);if(previewComic)exchange.open();requestAnimationFrame(loop);
 
-})();</script></body>
+})();</script><script>
+    (() => {
+      const bg=document.getElementById('backdrops'), frame=document.getElementById('frame');
+      function ready() {
+        requestAnimationFrame(()=>requestAnimationFrame(()=>frame.removeAttribute('data-arriving')));
+      }
+      function retry() {
+        const reload=document.createElement('button');
+        reload.textContent='重新加载教室';
+        reload.style.cssText='position:absolute;top:60%;left:50%;transform:translateX(-50%);border-bottom:1px solid #967c61';
+        reload.onclick=()=>location.reload();
+        frame.append(reload);
+      }
+      if(bg.complete)bg.naturalWidth?ready():retry();
+      else {
+        bg.addEventListener('load',ready,{once:true});
+        bg.addEventListener('error',retry,{once:true});
+      }
+    })();
+    </script></body>
 </html>
